@@ -1,2121 +1,591 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>one NIS — Workforce & Payroll Manager</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- QRCode.js CDN for Real Duty Site QR Code Generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
-            background-color: #e2e8f0;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
-        }
-
-        /* Android Material Smooth View Transition */
-        .tab-view {
-            display: none;
-            animation: slideFade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .tab-view.active {
-            display: block;
-        }
-        @keyframes slideFade {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* QR Scanner Laser Line Animation */
-        @keyframes scanBeam {
-            0%, 100% { top: 12%; }
-            50% { top: 84%; }
-        }
-        .qr-laser {
-            position: absolute;
-            left: 10%;
-            right: 10%;
-            height: 2.5px;
-            background: linear-gradient(90deg, transparent, #10b981, #6ee7b7, #10b981, transparent);
-            box-shadow: 0 0 12px #10b981;
-            animation: scanBeam 2.4s infinite ease-in-out;
-        }
-
-        /* Clean Mobile Scrollbars */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* A4 Print Styling for PDF Salary Slip */
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 12mm;
-            }
-            body {
-                background: #ffffff !important;
-            }
-            body * {
-                visibility: hidden;
-            }
-            #a4-payslip-printable, #a4-payslip-printable * {
-                visibility: visible;
-            }
-            #a4-payslip-printable {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                max-width: 100%;
-                padding: 24px !important;
-                margin: 0 !important;
-                background: #ffffff !important;
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>QR Attendance Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; }
+    .otp-box { width: 46px; height: 52px; text-align: center; font-size: 22px; font-weight: 700; border-radius: 10px; border: 2px solid #cbd5e1; }
+    .otp-box:focus { border-color: #2563eb; outline: none; background: #eff6ff; }
+    @media print { .no-print { display: none !important; } }
+  </style>
 </head>
-<body class="flex justify-center min-h-screen text-slate-800">
+<body class="text-slate-800 pb-20">
 
-    <!-- ==================== LOGIN SCREEN GATE (#loginScreen) ==================== -->
-    <div id="loginScreen" class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col justify-between overflow-x-hidden p-5">
-        <div class="space-y-5 mt-2">
-            <!-- Top Brand & Language Bar -->
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center font-black text-2xl shadow-lg">
-                        1
-                    </div>
-                    <div>
-                        <h1 class="font-black text-xl text-slate-900 tracking-tight leading-none">one NIS</h1>
-                        <p class="text-[11px] font-semibold text-indigo-600 mt-0.5" data-hi="सुरक्षा, उपस्थिति व पेरोल ऐप" data-en="Workforce, QR & Payroll App">सुरक्षा, उपस्थिति व पेरोल ऐप</p>
-                    </div>
-                </div>
-                <button onclick="toggleLanguage()" class="bg-white hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 flex items-center space-x-1.5 shadow-2xs">
-                    <i data-lucide="languages" class="w-4 h-4 text-indigo-600"></i>
-                    <span class="lang-toggle-text">English</span>
-                </button>
-            </div>
+  <header class="bg-slate-900 text-white px-4 py-3.5 sticky top-0 z-40 shadow flex justify-between items-center no-print">
+    <div>
+      <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+        <span class="bg-blue-600 text-xs px-2 py-0.5 rounded font-extrabold">PRO</span>
+        QR Attendance Pro
+      </h1>
+      <p id="headerSub" class="text-[11px] text-slate-400">One NIS • Live QR & GPS Attendance</p>
+    </div>
+    <button id="logoutBtn" onclick="logout()" class="hidden bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+      Logout
+    </button>
+  </header>
 
-            <!-- Welcome Hero Card -->
-            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-5 shadow-xl relative overflow-hidden">
-                <span class="inline-flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
-                    <i data-lucide="shield-check" class="w-3 h-3"></i>
-                    <span data-hi="रोल-आधारित सुरक्षित लॉगिन" data-en="ROLE-BASED SECURE ACCESS">रोल-आधारित सुरक्षित लॉगिन</span>
-                </span>
-                <h2 class="text-lg font-extrabold mt-2.5 leading-snug" data-hi="अपने खाते में साइन इन करें" data-en="Sign in to your account">अपने खाते में साइन इन करें</h2>
-                <p class="text-xs text-indigo-200 mt-1" data-hi="एडमिन या एडमिन द्वारा आवंटित कर्मचारी ID और पासवर्ड का उपयोग करें।" data-en="Use Admin credentials or Admin-allocated Staff ID & Password.">एडमिन या एडमिन द्वारा आवंटित कर्मचारी ID और पासवर्ड का उपयोग करें।</p>
-            </div>
+  <!-- AUTH SCREEN -->
+  <main id="authSection" class="max-w-md mx-auto p-4 mt-4">
+    <div class="bg-white rounded-2xl shadow-md p-5 border border-slate-200">
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
+        <button id="tabAdminAuth" onclick="switchAuthRole('admin')" class="py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm">
+          Admin Portal
+        </button>
+        <button id="tabStaffAuth" onclick="switchAuthRole('staff')" class="py-2 text-sm font-bold rounded-lg text-slate-600">
+          Staff Login
+        </button>
+      </div>
 
-            <!-- Role Switcher Tabs (Admin vs Staff) -->
-            <div class="bg-slate-200/80 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
-                <button type="button" id="login-tab-admin" onclick="switchLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-sm flex items-center justify-center space-x-1.5 transition">
-                    <i data-lucide="shield" class="w-4 h-4"></i>
-                    <span data-hi="एडमिन लॉगिन" data-en="Admin Login">एडमिन लॉगिन</span>
-                </button>
-                <button type="button" id="login-tab-staff" onclick="switchLoginRole('staff')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center space-x-1.5 transition">
-                    <i data-lucide="badge-check" class="w-4 h-4"></i>
-                    <span data-hi="कर्मचारी लॉगिन" data-en="Staff Login">कर्मचारी लॉगिन</span>
-                </button>
-            </div>
-
-            <!-- Error Banner -->
-            <div id="login-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-2xl text-xs font-semibold flex items-start space-x-2">
-                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
-                <span id="login-error-msg">Invalid credentials</span>
-            </div>
-
-            <!-- Admin Login Form -->
-            <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1" data-hi="एडमिन यूजरनेम (Admin ID)" data-en="Admin Username">एडमिन यूजरनेम (Admin ID)</label>
-                    <div class="relative">
-                        <i data-lucide="user-cog" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="admin-username-input" required value="admin" placeholder="admin" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1" data-hi="पासवर्ड (Password)" data-en="Password">पासवर्ड (Password)</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="password" id="admin-password-input" required value="admin123" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="button" onclick="toggleInputVisibility('admin-password-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-extrabold text-sm shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition">
-                    <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span data-hi="एडमिन डैशबोर्ड खोलें" data-en="Login as Admin">एडमिन डैशबोर्ड खोलें</span>
-                </button>
-            </form>
-
-            <!-- Staff Login Form -->
-            <form id="staff-login-form" onsubmit="handleStaffLogin(event)" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1" data-hi="एडमिन द्वारा दी गई Login ID" data-en="Admin-Allocated Staff Login ID">एडमिन द्वारा दी गई Login ID</label>
-                    <div class="relative">
-                        <i data-lucide="id-card" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="staff-login-id-input" required placeholder="e.g. NIS101" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3 py-2.5 text-sm font-mono font-bold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1" data-hi="पासवर्ड (Password)" data-en="Password">पासवर्ड (Password)</label>
-                    <div class="relative">
-                        <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="password" id="staff-login-pass-input" required placeholder="e.g. guard101" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button type="button" onclick="toggleInputVisibility('staff-login-pass-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition">
-                    <i data-lucide="user-check" class="w-4 h-4"></i>
-                    <span data-hi="कर्मचारी पोर्टल में प्रवेश करें" data-en="Login to Staff Portal">कर्मचारी पोर्टल में प्रवेश करें</span>
-                </button>
-            </form>
-
-            <!-- Quick Demo Credentials Drawer -->
-            <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold text-amber-900 flex items-center space-x-1.5">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
-                        <span data-hi="तुरंत डेमो लॉगिन (1-Click Test)" data-en="Quick Demo Credentials (1-Click Fill)">तुरंत डेमो लॉगिन (1-Click Test)</span>
-                    </span>
-                </div>
-                <div class="grid grid-cols-1 gap-1.5 text-[11px]" id="demo-credentials-list">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
+      <!-- ADMIN REGISTER / LOGIN WITH 5-DIGIT EMAIL OTP -->
+      <div id="adminAuthBox">
+        <div class="flex justify-between items-center mb-3">
+          <h2 id="adminAuthTitle" class="text-base font-bold text-slate-800">Admin Login (Email OTP)</h2>
+          <button onclick="toggleAdminMode()" id="toggleModeBtn" class="text-xs font-semibold text-blue-600 underline">
+            New Company? Register
+          </button>
         </div>
 
-        <p class="text-center text-[10px] text-slate-400 mt-6">one NIS Workforce & Payroll • Secure Role-Based Android App</p>
+        <div id="emailStep">
+          <div id="companyField" class="hidden mb-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site Name</label>
+            <input type="text" id="regCompany" value="One NIS" placeholder="e.g. One NIS" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Official Email</label>
+            <input type="email" id="adminEmailInput" placeholder="admin@company.com" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          </div>
+
+          <button id="sendOtpBtn" onclick="sendReal5DigitOTP()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm shadow">
+            Send 5-Digit OTP to Email
+          </button>
+        </div>
+
+        <!-- VERIFY 5-DIGIT OTP -->
+        <div id="otpStep" class="hidden">
+          <p class="text-xs text-slate-600 mb-3">
+            5-digit verification code sent to <strong id="displayTargetEmail" class="text-slate-900"></strong>
+          </p>
+          <div class="flex justify-between gap-2 mb-4" id="otpInputs">
+            <input type="tel" maxlength="1" class="otp-box" oninput="moveNext(this, 0)" onkeydown="moveBack(event, this, 0)" />
+            <input type="tel" maxlength="1" class="otp-box" oninput="moveNext(this, 1)" onkeydown="moveBack(event, this, 1)" />
+            <input type="tel" maxlength="1" class="otp-box" oninput="moveNext(this, 2)" onkeydown="moveBack(event, this, 2)" />
+            <input type="tel" maxlength="1" class="otp-box" oninput="moveNext(this, 3)" onkeydown="moveBack(event, this, 3)" />
+            <input type="tel" maxlength="1" class="otp-box" oninput="moveNext(this, 4)" onkeydown="moveBack(event, this, 4)" />
+          </div>
+          <button onclick="verify5DigitOTP()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow mb-2">
+            Verify 5-Digit OTP & Enter
+          </button>
+          <div class="flex justify-between items-center text-xs mt-2">
+            <button onclick="resetEmailStep()" class="text-slate-500 underline">Change Email</button>
+            <button id="resendBtn" onclick="sendReal5DigitOTP()" class="text-blue-600 font-semibold" disabled>Resend in 45s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF LOGIN -->
+      <div id="staffAuthBox" class="hidden space-y-3">
+        <h2 class="text-base font-bold text-slate-800">Staff Attendance Login</h2>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Staff ID</label>
+          <input type="text" id="staffLoginId" placeholder="e.g. EMP101" class="w-full px-3 py-2.5 border rounded-xl text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password / PIN</label>
+          <input type="password" id="staffLoginPass" placeholder="Enter PIN" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <button onclick="loginStaff()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-sm">
+          Login to Mark Attendance
+        </button>
+      </div>
+
+      <p id="authMsg" class="text-xs font-semibold text-center mt-3 text-red-600"></p>
+    </div>
+  </main>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="adminDashboard" class="hidden max-w-2xl mx-auto p-4 space-y-4">
+    <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border no-print">
+      <button onclick="showAdminTab('overview')" id="nav-overview" class="admin-tab py-2 text-xs font-bold rounded-lg bg-blue-600 text-white">Dashboard</button>
+      <button onclick="showAdminTab('qr')" id="nav-qr" class="admin-tab py-2 text-xs font-bold rounded-lg text-slate-600">Site QR</button>
+      <button onclick="showAdminTab('staff')" id="nav-staff" class="admin-tab py-2 text-xs font-bold rounded-lg text-slate-600">Staff</button>
+      <button onclick="showAdminTab('payroll')" id="nav-payroll" class="admin-tab py-2 text-xs font-bold rounded-lg text-slate-600">Payroll</button>
     </div>
 
-    <!-- ==================== ADMIN APPLICATION SHELL ==================== -->
-    <div id="adminAppShell" class="hidden w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden pb-24">
-
-        <!-- Android Material Top App Bar -->
-        <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white sticky top-0 z-30 shadow-lg rounded-b-3xl">
-            <div class="px-4 py-3.5 flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">
-                        1
-                    </div>
-                    <div>
-                        <div class="flex items-center space-x-1.5">
-                            <h1 class="font-extrabold text-lg tracking-tight leading-none">one NIS</h1>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">ADMIN</span>
-                        </div>
-                        <p id="app-subtitle" class="text-[11px] text-indigo-200 mt-0.5">Workforce & Payroll Manager</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center space-x-2">
-                    <!-- Bilingual Switcher (हिंदी / English) -->
-                    <button onclick="toggleLanguage()" class="bg-white/10 hover:bg-white/20 active:scale-95 transition px-2.5 py-1.5 rounded-xl text-xs font-bold border border-white/20 flex items-center space-x-1">
-                        <i data-lucide="languages" class="w-3.5 h-3.5 text-amber-300"></i>
-                        <span class="lang-toggle-text">English</span>
-                    </button>
-
-                    <!-- Admin Logout Button -->
-                    <button onclick="logoutSession()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1 active:scale-95 transition" title="Logout">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Android Snackbar Toast Notification -->
-        <div id="snackbar" class="fixed top-18 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-3 border border-slate-700">
-            <i id="snackbar-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
-            <span id="snackbar-text" class="text-xs font-medium leading-snug">Action completed</span>
+    <div id="tab-overview" class="space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+          <p class="text-[11px] text-slate-500 font-semibold">Total Staff</p>
+          <p id="kpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
         </div>
-
-        <!-- MAIN SCROLLABLE BODY -->
-        <main class="flex-1 p-4 space-y-4">
-
-            <!-- ==================== TAB 1: DASHBOARD ==================== -->
-            <section id="view-dashboard" class="tab-view active space-y-4">
-                <!-- Workforce Capacity & Status Card -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="inline-flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
-                                <span data-hi="लाइव डैशबोर्ड" data-en="LIVE OVERVIEW">लाइव डैशबोर्ड</span>
-                            </span>
-                            <h2 class="text-base font-extrabold text-slate-900 mt-1.5" data-hi="सिक्योरिटी और फील्ड फोर्स" data-en="Security & Field Force">सिक्योरिटी और फील्ड फोर्स</h2>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[10px] font-semibold text-slate-400 block uppercase" data-hi="क्षमता (Max 50)" data-en="Capacity (Max 50)">क्षमता (Max 50)</span>
-                            <span id="kpi-capacity-text" class="text-sm font-black text-indigo-700">0 / 50</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
-                        <div id="kpi-capacity-bar" class="bg-gradient-to-r from-indigo-600 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 10%"></div>
-                    </div>
-                </div>
-
-                <!-- 4 KPI Cards Grid -->
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- KPI 1: Total Staff -->
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <i data-lucide="users" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">MAX 50</span>
-                        </div>
-                        <div id="kpi-total-staff" class="text-2xl font-black text-slate-900">0</div>
-                        <div class="text-xs font-semibold text-slate-500 mt-0.5" data-hi="कुल कर्मचारी (Total Staff)" data-en="Total Staff">कुल कर्मचारी (Total Staff)</div>
-                    </div>
-
-                    <!-- KPI 2: Present Today -->
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <i data-lucide="user-check" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">TODAY</span>
-                        </div>
-                        <div id="kpi-present-today" class="text-2xl font-black text-emerald-600">0</div>
-                        <div class="text-xs font-semibold text-slate-500 mt-0.5" data-hi="आज उपस्थित (Present)" data-en="Present Today">आज उपस्थित (Present)</div>
-                    </div>
-
-                    <!-- KPI 3: Monthly Est. Payroll -->
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                                <i data-lucide="wallet" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">NET PAY</span>
-                        </div>
-                        <div id="kpi-est-payroll" class="text-lg font-black text-slate-900 truncate">₹0</div>
-                        <div class="text-xs font-semibold text-slate-500 mt-0.5" data-hi="मासिक अनुमानित वेतन" data-en="Monthly Est. Payroll">मासिक अनुमानित वेतन</div>
-                    </div>
-
-                    <!-- KPI 4: Total PF Deducted -->
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                                <i data-lucide="shield-check" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">12% EPF</span>
-                        </div>
-                        <div id="kpi-total-pf" class="text-lg font-black text-rose-600 truncate">₹0</div>
-                        <div class="text-xs font-semibold text-slate-500 mt-0.5" data-hi="कुल PF कटौती (Emp PF)" data-en="Total PF Deducted">कुल PF कटौती (Emp PF)</div>
-                    </div>
-                </div>
-
-                <!-- Quick Actions Section -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 px-1" data-hi="त्वरित कार्य (Quick Actions)" data-en="Quick Actions">त्वरित कार्य (Quick Actions)</h3>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="switchTab('attendance')" class="bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-2xl shadow-sm flex items-center space-x-3 active:scale-95 transition text-left">
-                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                                <i data-lucide="qr-code" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-xs" data-hi="QR + GPS हाजिरी" data-en="QR + GPS Punch">QR + GPS हाजिरी</div>
-                                <div class="text-[10px] text-emerald-100 mt-0.5" data-hi="लोकेशन पंच करें" data-en="Scan & Check-In">लोकेशन पंच करें</div>
-                            </div>
-                        </button>
-
-                        <button onclick="openStaffModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3.5 rounded-2xl shadow-sm flex items-center space-x-3 active:scale-95 transition text-left">
-                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                                <i data-lucide="user-plus" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-xs" data-hi="नया स्टाफ जोड़ें" data-en="Add New Staff">नया स्टाफ जोड़ें</div>
-                                <div class="text-[10px] text-indigo-100 mt-0.5" data-hi="1–50 कर्मचारी" data-en="1–50 Capacity">1–50 कर्मचारी</div>
-                            </div>
-                        </button>
-
-                        <button onclick="switchTab('payroll')" class="bg-white hover:bg-slate-50 border border-slate-200 p-3.5 rounded-2xl shadow-sm flex items-center space-x-3 active:scale-95 transition text-left">
-                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="file-text" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-xs text-slate-800" data-hi="PDF सैलरी स्लिप" data-en="PDF Salary Slip">PDF सैलरी स्लिप</div>
-                                <div class="text-[10px] text-slate-500 mt-0.5" data-hi="PF और वेतन स्लिप" data-en="Generate & Print">PF और वेतन स्लिप</div>
-                            </div>
-                        </button>
-
-                        <button onclick="openSiteQRModal()" class="bg-white hover:bg-slate-50 border border-slate-200 p-3.5 rounded-2xl shadow-sm flex items-center space-x-3 active:scale-95 transition text-left">
-                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="scan-line" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-xs text-slate-800" data-hi="साइट QR कोड" data-en="Duty Site QR">साइट QR कोड</div>
-                                <div class="text-[10px] text-slate-500 mt-0.5" data-hi="गेट पोस्ट QR देखें" data-en="View Scannable QR">गेट पोस्ट QR देखें</div>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Recent Live Attendance Feed -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-hi="लाइव उपस्थिति लॉग (Recent)" data-en="Recent Live Attendance">लाइव उपस्थिति लॉग (Recent)</h3>
-                        <button onclick="switchTab('attendance')" class="text-xs font-bold text-indigo-600" data-hi="सभी देखें →" data-en="View All →">सभी देखें →</button>
-                    </div>
-                    <div id="dashboard-live-feed" class="space-y-2.5">
-                        <!-- Rendered dynamically -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==================== TAB 2: QR & GPS ATTENDANCE ==================== -->
-            <section id="view-attendance" class="tab-view space-y-4">
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3.5">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <h2 class="text-base font-extrabold text-slate-900" data-hi="QR और GPS उपस्थिति पंच" data-en="QR & GPS Attendance">QR और GPS उपस्थिति पंच</h2>
-                            <p class="text-xs text-slate-500" data-hi="ड्यूटी साइट QR स्कैन करें व GPS लोकेशन लॉक करें" data-en="Scan Duty QR & Record Live GPS Coordinates">ड्यूटी साइट QR स्कैन करें व GPS लोकेशन लॉक करें</p>
-                        </div>
-                        <button onclick="openSiteQRModal()" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1 shrink-0">
-                            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-                            <span>Site QR</span>
-                        </button>
-                    </div>
-
-                    <!-- Employee Selector -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1" data-hi="कर्मचारी चुनें (Select Employee)" data-en="Select Employee">कर्मचारी चुनें (Select Employee)</label>
-                        <select id="attendance-emp-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <!-- Populated via JS -->
-                        </select>
-                    </div>
-
-                    <!-- Scannable Duty Site QR + Scanner Preview Box -->
-                    <div class="bg-slate-900 rounded-2xl p-4 text-white relative overflow-hidden border border-slate-800">
-                        <div class="flex items-center justify-between gap-3">
-                            <!-- Live Generated Scannable QR Code -->
-                            <div class="bg-white p-2 rounded-xl shrink-0 shadow-md">
-                                <div id="inline-site-qr"></div>
-                            </div>
-
-                            <!-- Camera Scanner Status -->
-                            <div class="flex-1 space-y-1.5">
-                                <span class="inline-flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                                    <span>QR POST ACTIVE</span>
-                                </span>
-                                <h4 class="text-sm font-bold leading-snug">Gate-01 Main Duty Post</h4>
-                                <p class="text-[11px] text-slate-400 leading-tight">Post ID: <span class="font-mono text-amber-300">ONENIS-POST-01</span></p>
-                                <button onclick="simulateQRScanEffect()" class="mt-1 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center space-x-1 transition">
-                                    <i data-lucide="scan" class="w-3.5 h-3.5 text-emerald-400"></i>
-                                    <span data-hi="QR स्कैन टेस्ट करें" data-en="Simulate QR Scan">QR स्कैन टेस्ट करें</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="qr-laser pointer-events-none"></div>
-                    </div>
-
-                    <!-- GPS Geolocation Box with Live + Manual Test Toggle -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                        <div class="flex items-start justify-between">
-                            <div class="flex items-start space-x-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
-                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-slate-800" id="gps-status-title">HTML5 Live GPS Coordinates</div>
-                                    <div class="text-[11px] font-mono text-slate-600 mt-0.5" id="gps-coords-text">Lat: 28.4595° N, Lng: 77.0266° E</div>
-                                    <div class="text-[10px] font-semibold text-emerald-600 mt-0.5" id="gps-source-badge">✓ Duty Geo-Fence Verified</div>
-                                </div>
-                            </div>
-                            <button onclick="detectRealGPS(true)" class="bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-600 p-2 rounded-xl shadow-2xs active:scale-95 transition" title="Refresh Real GPS">
-                                <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-
-                        <!-- Manual Location Preset Selector for Testing -->
-                        <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold text-slate-500 uppercase">Test Location:</span>
-                            <select id="manual-gps-preset" onchange="applyManualGPSPreset()" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none">
-                                <option value="live">Auto / Live Device GPS</option>
-                                <option value="28.4595,77.0266,Sector 44 HQ Gate">Sector 44 HQ Gate (28.4595, 77.0266)</option>
-                                <option value="28.5355,77.3910,Noida Sec-62 Site">Noida Sec-62 Site (28.5355, 77.3910)</option>
-                                <option value="28.6139,77.2090,Connaught Place Post">Connaught Place Post (28.6139, 77.2090)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Check-In & Check-Out Action Buttons -->
-                    <div class="grid grid-cols-2 gap-3 pt-1">
-                        <button onclick="recordAttendance('CHECK-IN')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-xs shadow-md flex items-center justify-center space-x-2 active:scale-95 transition">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            <span data-hi="Check-In (आगमन)" data-en="Check-In">Check-In (आगमन)</span>
-                        </button>
-
-                        <button onclick="recordAttendance('CHECK-OUT')" class="bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-bold text-xs shadow-md flex items-center justify-center space-x-2 active:scale-95 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span data-hi="Check-Out (प्रस्थान)" data-en="Check-Out">Check-Out (प्रस्थान)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Complete Attendance History Log -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-hi="उपस्थिति इतिहास (Attendance History)" data-en="Attendance History Log">उपस्थिति इतिहास (Attendance History)</h3>
-                        <span id="attendance-total-badge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-lg">0 Logs</span>
-                    </div>
-                    <div id="attendance-history-list" class="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar">
-                        <!-- Rendered via JS -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==================== TAB 3: STAFF (1–50 EMPLOYEES) ==================== -->
-            <section id="view-staff" class="tab-view space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-slate-900" data-hi="कर्मचारी प्रबंधन (1–50)" data-en="Staff Directory (1–50)">कर्मचारी प्रबंधन (1–50)</h2>
-                        <p id="staff-capacity-sub" class="text-xs text-slate-500">सक्रिय स्टाफ: 0 / 50</p>
-                    </div>
-                    <button onclick="openStaffModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center space-x-1.5 active:scale-95 transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span data-hi="नया जोड़ें" data-en="Add Staff">नया जोड़ें</span>
-                    </button>
-                </div>
-
-                <!-- Search Input -->
-                <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="staff-search-input" onkeyup="renderStaffList()" placeholder="नाम, ID या पद खोजें (Search Name, ID, Role)..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <!-- Staff Cards Container -->
-                <div id="staff-cards-container" class="space-y-3">
-                    <!-- Rendered dynamically -->
-                </div>
-            </section>
-
-            <!-- ==================== TAB 4: PAYROLL & PDF SALARY SLIP ==================== -->
-            <section id="view-payroll" class="tab-view space-y-4">
-                <!-- Monthly Payroll Summary Banner -->
-                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 shadow-md">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300" data-hi="मासिक पेरोल व PF इंजन" data-en="MONTHLY PAYROLL & PF ENGINE">मासिक पेरोल व PF इंजन</span>
-                            <h2 class="text-base font-extrabold mt-0.5" data-hi="वेतन, PF (12%) व ESIC गणना" data-en="Salary, 12% PF & ESIC Sheet">वेतन, PF (12%) व ESIC गणना</h2>
-                        </div>
-                        <select id="payroll-month-picker" onchange="renderPayrollList()" class="bg-white/15 border border-white/20 text-white text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none">
-                            <option value="December 2026" class="text-slate-900">Dec 2026</option>
-                            <option value="November 2026" class="text-slate-900">Nov 2026</option>
-                            <option value="October 2026" class="text-slate-900">Oct 2026</option>
-                        </select>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/10 text-center">
-                        <div>
-                            <div class="text-[10px] text-slate-300" data-hi="कुल ग्रॉस (Gross)" data-en="Total Gross">कुल ग्रॉस (Gross)</div>
-                            <div id="payroll-total-gross" class="text-sm font-black text-white mt-0.5">₹0</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-slate-300" data-hi="कुल PF (12% Emp)" data-en="Emp PF (12%)">कुल PF (12% Emp)</div>
-                            <div id="payroll-total-pf" class="text-sm font-black text-rose-300 mt-0.5">-₹0</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-slate-300" data-hi="शुद्ध भुगतान (Net)" data-en="Net Payable">शुद्ध भुगतान (Net)</div>
-                            <div id="payroll-total-net" class="text-sm font-black text-emerald-300 mt-0.5">₹0</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Employee Payroll Breakdown & PDF Slip Triggers -->
-                <div id="payroll-cards-container" class="space-y-3">
-                    <!-- Rendered dynamically -->
-                </div>
-            </section>
-
-        </main>
-
-        <!-- ANDROID BOTTOM NAVIGATION BAR (4 TABS) -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-2 py-1.5 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-            <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-indigo-700 bg-indigo-50 transition w-20">
-                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="डैशबोर्ड" data-en="Dashboard">डैशबोर्ड</span>
-            </button>
-
-            <button onclick="switchTab('attendance')" id="tab-btn-attendance" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-indigo-600 transition w-20">
-                <i data-lucide="qr-code" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="QR/GPS" data-en="QR & GPS">QR/GPS</span>
-            </button>
-
-            <button onclick="switchTab('staff')" id="tab-btn-staff" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-indigo-600 transition w-20">
-                <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="स्टाफ (50)" data-en="Staff (50)">स्टाफ (50)</span>
-            </button>
-
-            <button onclick="switchTab('payroll')" id="tab-btn-payroll" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-indigo-600 transition w-20">
-                <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="पेरोल/PDF" data-en="Payroll">पेरोल/PDF</span>
-            </button>
-        </nav>
-
-        <!-- ==================== MODAL 1: ADD / EDIT STAFF (1–50) ==================== -->
-        <div id="staff-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                    <h3 id="staff-modal-heading" class="text-base font-extrabold text-slate-900">नया कर्मचारी जोड़ें (Add Staff)</h3>
-                    <button onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <form id="staff-form" onsubmit="saveStaffRecord(event)" class="space-y-3 mt-4">
-                    <input type="hidden" id="form-edit-index" value="-1">
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Employee ID *</label>
-                            <input type="text" id="form-emp-id" required placeholder="NIS-001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Role (पद) *</label>
-                            <select id="form-emp-role" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold">
-                                <option value="Security Guard">Security Guard</option>
-                                <option value="Security Officer">Security Officer (SO)</option>
-                                <option value="Supervisor">Supervisor</option>
-                                <option value="Field Staff">Field Staff</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">पूरा नाम (Full Name) *</label>
-                        <input type="text" id="form-emp-name" required placeholder="उदा. राजेश कुमार शर्मा" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">मासिक Basic Salary (₹) *</label>
-                            <input type="number" id="form-emp-basic" required min="1000" step="100" placeholder="15000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-indigo-700">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">मासिक HRA (₹) *</label>
-                            <input type="number" id="form-emp-hra" required min="0" step="100" placeholder="3000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-indigo-700">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">UAN / PF Number</label>
-                            <input type="text" id="form-emp-uan" placeholder="101489234511" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Paid Days (0–31) *</label>
-                            <input type="number" id="form-emp-days" required min="0" max="31" value="26" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-emerald-700">
-                        </div>
-                    </div>
-
-                    <!-- PF & ESIC Toggles -->
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="text-xs font-bold text-slate-700">12% EPF Deduction & Employer Contribution</span>
-                            <input type="checkbox" id="form-emp-pf" checked class="w-4 h-4 accent-indigo-600 rounded">
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="text-xs font-bold text-slate-700">0.75% ESIC Deduction (Applicable on Gross ≤ ₹21,000)</span>
-                            <input type="checkbox" id="form-emp-esic" checked class="w-4 h-4 accent-indigo-600 rounded">
-                        </label>
-                    </div>
-
-                    <!-- App Login Credentials (Admin Allocated) -->
-                    <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-indigo-900 flex items-center space-x-1.5">
-                                <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
-                                <span data-hi="ऐप लॉगिन क्रेडेंशियल्स (Admin Allocated)" data-en="App Login Credentials (Admin Allocated)">ऐप लॉगिन क्रेडेंशियल्स (Admin Allocated)</span>
-                            </span>
-                            <button type="button" onclick="generateRandomStaffPassword()" class="text-[10px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg hover:bg-indigo-700 active:scale-95 transition">
-                                Generate Random
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Staff Login ID *</label>
-                                <input type="text" id="form-emp-login-id" required placeholder="NIS101" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-mono font-bold uppercase text-slate-900">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Password *</label>
-                                <div class="relative">
-                                    <input type="password" id="form-emp-password" required placeholder="guard101" class="w-full bg-white border border-indigo-200 rounded-xl pl-3 pr-8 py-2 text-xs font-mono font-bold text-slate-900">
-                                    <button type="button" onclick="toggleInputVisibility('form-emp-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <label class="flex items-center justify-between pt-1 cursor-pointer">
-                            <span class="text-xs font-bold text-slate-700" data-hi="खाता स्थिति (Active = लॉगिन चालू)" data-en="Account Status (Active = Login Allowed)">खाता स्थिति (Active = लॉगिन चालू)</span>
-                            <select id="form-emp-status" class="bg-white border border-indigo-200 rounded-lg px-2.5 py-1 text-xs font-extrabold text-emerald-700">
-                                <option value="Active">Active</option>
-                                <option value="Suspended">Suspended</option>
-                            </select>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition">
-                        <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Save Employee & Credentials</span>
-                    </button>
-                </form>
-            </div>
+        <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+          <p class="text-[11px] text-emerald-600 font-semibold">Present Today</p>
+          <p id="kpiPresent" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
         </div>
-
-        <!-- ==================== MODAL 2: DUTY SITE QR POSTER ==================== -->
-        <div id="site-qr-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg">one NIS Duty QR</span>
-                    <button onclick="closeSiteQRModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <h3 class="text-base font-extrabold text-slate-900">ड्यूटी पोस्ट QR कोड (Scannable)</h3>
-                <p class="text-xs text-slate-500 mt-1 mb-4">गार्ड और फील्ड स्टाफ इस QR को स्कैन करके GPS लोकेशन के साथ हाजिरी दर्ज कर सकते हैं</p>
-
-                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-dashed border-indigo-200 inline-block mx-auto">
-                    <div id="modal-qrcode-container" class="flex justify-center"></div>
-                </div>
-
-                <div class="mt-3 text-xs font-mono font-bold text-slate-700 bg-slate-100 py-2 px-3 rounded-xl">
-                    SITE-CODE: ONENIS-POST-01-GGN
-                </div>
-
-                <button onclick="closeSiteQRModal()" class="mt-4 w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">
-                    Close
-                </button>
-            </div>
+        <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+          <p class="text-[11px] text-amber-600 font-semibold">Absent</p>
+          <p id="kpiAbsent" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
         </div>
+      </div>
 
-        <!-- ==================== MODAL 3: A4 PRINTABLE PDF SALARY SLIP ==================== -->
-        <div id="payslip-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-            <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden my-auto">
-                <!-- Modal Top Control Bar (Hidden when Printing) -->
-                <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center no-print">
-                    <div class="flex items-center space-x-2">
-                        <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
-                        <span class="text-xs font-bold">PDF Salary Slip (A4 Print Ready)</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Download / Print PDF</span>
-                        </button>
-                        <button onclick="closePayslipModal()" class="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Printable Salary Slip Document -->
-                <div id="a4-payslip-printable" class="p-6 bg-white text-slate-800 text-xs">
-                    <!-- Company Letterhead -->
-                    <div class="border-b-2 border-slate-900 pb-4 flex justify-between items-start">
-                        <div class="flex items-start space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-black text-xl flex items-center justify-center shrink-0">
-                                1
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-black text-slate-900 tracking-tight leading-none">one NIS</h2>
-                                <p class="text-[11px] font-bold text-indigo-700 mt-0.5">Workforce, Security & Payroll Management</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Plot 42, Sector 44, Gurugram, Haryana • EPFO Code: HR/GGN/0094821</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="bg-slate-900 text-white font-extrabold px-2.5 py-1 rounded text-[10px] uppercase tracking-wider">PAYSLIP</span>
-                            <div id="slip-period" class="font-extrabold text-slate-800 mt-1.5 text-xs">December 2026</div>
-                        </div>
-                    </div>
-
-                    <!-- Employee Metadata Grid -->
-                    <div class="grid grid-cols-2 gap-x-6 gap-y-2 py-3.5 px-4 bg-slate-50 border border-slate-200 rounded-xl mt-4">
-                        <div class="flex justify-between"><span class="text-slate-500">Employee Name:</span> <strong id="slip-emp-name" class="text-slate-900">-</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Employee ID:</span> <strong id="slip-emp-id" class="font-mono text-slate-900">-</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Designation / Role:</span> <strong id="slip-emp-role" class="text-slate-900">-</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">UAN / PF Number:</span> <strong id="slip-emp-uan" class="font-mono text-slate-900">-</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Paid Days:</span> <strong id="slip-paid-days" class="text-emerald-700">26 / 30</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">ESIC Status:</span> <strong id="slip-esic-status" class="text-slate-900">Applicable</strong></div>
-                    </div>
-
-                    <!-- Earnings vs Deductions Table -->
-                    <div class="mt-4 border border-slate-300 rounded-xl overflow-hidden">
-                        <div class="grid grid-cols-2 bg-slate-100 font-extrabold text-slate-800 border-b border-slate-300">
-                            <div class="p-2.5 border-r border-slate-300">EARNINGS (आय विवरण)</div>
-                            <div class="p-2.5">DEDUCTIONS (कटौती विवरण)</div>
-                        </div>
-
-                        <div class="grid grid-cols-2">
-                            <!-- Earnings List -->
-                            <div class="p-3 border-r border-slate-300 space-y-2">
-                                <div class="flex justify-between">
-                                    <span class="text-slate-600">Monthly Basic Rate</span>
-                                    <span id="slip-rate-basic" class="font-medium text-slate-500">₹0</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="font-semibold text-slate-800">Earned Basic Salary</span>
-                                    <span id="slip-earned-basic" class="font-bold text-slate-900">₹0</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="font-semibold text-slate-800">Earned HRA</span>
-                                    <span id="slip-earned-hra" class="font-bold text-slate-900">₹0</span>
-                                </div>
-                            </div>
-
-                            <!-- Deductions List -->
-                            <div class="p-3 space-y-2">
-                                <div class="flex justify-between text-rose-700">
-                                    <span>Employee PF (12%)</span>
-                                    <span id="slip-ded-pf" class="font-bold">-₹0</span>
-                                </div>
-                                <div class="flex justify-between text-rose-700">
-                                    <span>ESIC Deduction (0.75%)</span>
-                                    <span id="slip-ded-esic" class="font-bold">-₹0</span>
-                                </div>
-                                <div class="flex justify-between text-slate-400">
-                                    <span>Professional Tax / TDS</span>
-                                    <span>₹0</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Gross & Total Deductions Row -->
-                        <div class="grid grid-cols-2 bg-slate-50 border-t border-slate-300 font-extrabold">
-                            <div class="p-2.5 border-r border-slate-300 flex justify-between">
-                                <span>GROSS EARNINGS</span>
-                                <span id="slip-gross-pay" class="text-slate-900">₹0</span>
-                            </div>
-                            <div class="p-2.5 flex justify-between text-rose-700">
-                                <span>TOTAL DEDUCTIONS</span>
-                                <span id="slip-total-deductions">-₹0</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Employer PF Contribution Note & Net Payable Box -->
-                    <div class="mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 flex justify-between items-center">
-                        <div>
-                            <div class="text-xs font-black text-emerald-950 uppercase tracking-wide">NET PAYABLE SALARY (शुद्ध देय वेतन)</div>
-                            <div id="slip-employer-pf-info" class="text-[10px] font-semibold text-emerald-800 mt-1">
-                                Employer 12% PF Contribution: ₹0 (Credited separately to EPFO UAN)
-                            </div>
-                        </div>
-                        <div id="slip-net-payable" class="text-2xl font-black text-emerald-800">₹0</div>
-                    </div>
-
-                    <!-- Footer Signature Section -->
-                    <div class="mt-6 pt-3 border-t border-dashed border-slate-300 flex justify-between items-end text-[10px] text-slate-500">
-                        <div>
-                            <p>Computer-generated payslip via <strong>one NIS</strong> Android App</p>
-                            <p id="slip-generated-date">Generated on: 10 Dec 2026</p>
-                        </div>
-                        <div class="text-right">
-                            <div class="font-bold text-slate-800">Authorized Signatory</div>
-                            <div>one NIS HR & Compliance</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+      <div class="bg-white rounded-xl border shadow-sm p-4">
+        <h3 class="font-bold text-sm mb-3">Live Attendance Logs (QR + GPS)</h3>
+        <div id="attendanceLogList" class="space-y-2 text-xs"></div>
+      </div>
     </div>
 
-    <!-- ==================== STAFF SELF-SERVICE PORTAL (#staffPortalShell) ==================== -->
-    <div id="staffPortalShell" class="hidden w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden pb-24">
-        <!-- Staff Portal Top Header -->
-        <header class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white sticky top-0 z-30 shadow-lg rounded-b-3xl">
-            <div class="px-4 py-3.5 flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">
-                        1
-                    </div>
-                    <div>
-                        <div class="flex items-center space-x-1.5">
-                            <h1 id="sp-header-name" class="font-extrabold text-sm tracking-tight leading-none truncate max-w-[155px]">Staff Name</h1>
-                            <span id="sp-header-id" class="text-[10px] font-mono font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">NIS101</span>
-                        </div>
-                        <p id="sp-header-role" class="text-[11px] text-emerald-200 mt-1">Security Guard • Gate-01 Shift</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center space-x-2">
-                    <button onclick="toggleLanguage()" class="bg-white/10 hover:bg-white/20 active:scale-95 transition px-2.5 py-1.5 rounded-xl text-xs font-bold border border-white/20 flex items-center space-x-1">
-                        <i data-lucide="languages" class="w-3.5 h-3.5 text-amber-300"></i>
-                        <span class="lang-toggle-text">English</span>
-                    </button>
-                    <button onclick="logoutSession()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1 active:scale-95 transition" title="Logout">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Staff Portal Main Body -->
-        <main class="flex-1 p-4 space-y-4">
-            <!-- STAFF TAB 1: MY ATTENDANCE (QR + GPS PUNCH) -->
-            <section id="sp-view-attendance" class="sp-tab-view active space-y-4">
-                <!-- Live Duty Status Card -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400" data-hi="वर्तमान ड्यूटी स्थिति" data-en="CURRENT DUTY STATUS">वर्तमान ड्यूटी स्थिति</span>
-                        <div id="sp-duty-status-badge" class="mt-1 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">
-                            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                            <span>Off Duty</span>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-[10px] font-bold text-slate-400 block" data-hi="कुल भुगतान दिन" data-en="PAID DAYS">कुल भुगतान दिन</span>
-                        <span id="sp-paid-days-kpi" class="text-lg font-black text-indigo-700">26 / 30</span>
-                    </div>
-                </div>
-
-                <!-- QR Post Verification + Live GPS Card -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3.5">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900" data-hi="मेरी QR और GPS हाजिरी" data-en="My QR & GPS Attendance Punch">मेरी QR और GPS हाजिरी</h3>
-                        <p class="text-xs text-slate-500" data-hi="ड्यूटी पोस्ट QR कोड सत्यापित करें और पंच करें" data-en="Verify Duty Site QR Code & Punch with Live GPS">ड्यूटी पोस्ट QR कोड सत्यापित करें और पंच करें</p>
-                    </div>
-
-                    <!-- Site QR Scanner Box -->
-                    <div class="bg-slate-900 rounded-2xl p-3.5 text-white relative overflow-hidden">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="bg-white p-1.5 rounded-xl shrink-0">
-                                <div id="sp-inline-qr"></div>
-                            </div>
-                            <div class="flex-1 space-y-1.5">
-                                <span class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">Post QR Verification</span>
-                                <input type="text" id="sp-site-code-input" value="ONENIS-POST-01" class="w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-amber-300 focus:outline-none">
-                                <button type="button" onclick="simulateQRScanEffect()" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center space-x-1">
-                                    <i data-lucide="scan" class="w-3 h-3"></i>
-                                    <span data-hi="QR स्कैन सत्यापित करें" data-en="Verify Site QR Scan">QR स्कैन सत्यापित करें</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="qr-laser pointer-events-none"></div>
-                    </div>
-
-                    <!-- GPS Location Box -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-2">
-                                <i data-lucide="map-pin" class="w-4 h-4 text-rose-600 shrink-0"></i>
-                                <div>
-                                    <div id="sp-gps-coords" class="text-xs font-mono font-bold text-slate-800">Lat: 28.4595° N, Lng: 77.0266° E</div>
-                                    <div id="sp-gps-mode" class="text-[10px] font-semibold text-emerald-600">✓ Duty Post GPS Ready</div>
-                                </div>
-                            </div>
-                            <button type="button" onclick="detectRealGPS(true)" class="bg-white border border-slate-200 p-2 rounded-xl text-indigo-600">
-                                <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <select id="sp-manual-gps-preset" onchange="applyStaffManualGPSPreset()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-700">
-                            <option value="live">Auto / Live Device GPS</option>
-                            <option value="28.4595,77.0266,Sector 44 HQ Gate">Simulate: Sector 44 HQ Gate (28.4595, 77.0266)</option>
-                            <option value="28.5355,77.3910,Noida Sec-62 Site">Simulate: Noida Sec-62 Site (28.5355, 77.3910)</option>
-                        </select>
-                    </div>
-
-                    <!-- Self Check-In / Check-Out Buttons -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <button type="button" onclick="recordStaffSelfAttendance('CHECK-IN')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-md flex items-center justify-center space-x-1.5 active:scale-95 transition">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            <span data-hi="Punch Check-In" data-en="Punch Check-In">Punch Check-In</span>
-                        </button>
-                        <button type="button" onclick="recordStaffSelfAttendance('CHECK-OUT')" class="bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-md flex items-center justify-center space-x-1.5 active:scale-95 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span data-hi="Punch Check-Out" data-en="Punch Check-Out">Punch Check-Out</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- My Own Attendance Logs -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3" data-hi="मेरा उपस्थिति व GPS इतिहास" data-en="My Attendance & GPS History">मेरा उपस्थिति व GPS इतिहास</h4>
-                    <div id="sp-own-logs-list" class="space-y-2.5">
-                        <!-- Populated dynamically -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- STAFF TAB 2: MY SALARY & PF SLIP -->
-            <section id="sp-view-salary" class="hidden sp-tab-view space-y-4">
-                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 shadow-md">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300" data-hi="मासिक वेतन व PF विवरण" data-en="MONTHLY SALARY & PF SUMMARY">मासिक वेतन व PF विवरण</span>
-                    <div class="flex justify-between items-end mt-2">
-                        <div>
-                            <div class="text-xs text-slate-300" data-hi="शुद्ध देय वेतन (Net Take-Home)" data-en="Net Take-Home Pay">शुद्ध देय वेतन (Net Take-Home)</div>
-                            <div id="sp-sal-net" class="text-2xl font-black text-emerald-300 mt-0.5">₹0</div>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[10px] text-slate-300 block" data-hi="उपस्थित दिन" data-en="Paid Days">उपस्थित दिन</span>
-                            <span id="sp-sal-days" class="text-sm font-extrabold text-white">26 / 30</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Detailed Breakdown Card -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2.5 text-xs">
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                        <span class="text-slate-500">Earned Basic Salary</span>
-                        <strong id="sp-sal-basic" class="text-slate-900">₹0</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                        <span class="text-slate-500">Earned HRA</span>
-                        <strong id="sp-sal-hra" class="text-slate-900">₹0</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                        <span class="text-slate-600 font-semibold">Gross Earnings</span>
-                        <strong id="sp-sal-gross" class="text-indigo-700">₹0</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100 text-rose-600">
-                        <span>Employee PF Deduction (12%)</span>
-                        <strong id="sp-sal-pf">-₹0</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100 text-rose-600">
-                        <span>ESIC Deduction (0.75%)</span>
-                        <strong id="sp-sal-esic">-₹0</strong>
-                    </div>
-                    <div class="flex justify-between py-1 text-emerald-700 bg-emerald-50 px-2.5 py-2 rounded-xl">
-                        <span>Employer 12% PF Contribution</span>
-                        <strong id="sp-sal-emp-pf">+₹0</strong>
-                    </div>
-
-                    <button type="button" onclick="openLoggedStaffPayslip()" class="mt-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-md flex items-center justify-center space-x-2 active:scale-95 transition">
-                        <i data-lucide="file-down" class="w-4 h-4"></i>
-                        <span data-hi="PDF सैलरी स्लिप देखें व डाउनलोड करें" data-en="View & Download PDF Salary Slip">PDF सैलरी स्लिप देखें व डाउनलोड करें</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- STAFF TAB 3: MY PROFILE & CREDENTIALS -->
-            <section id="sp-view-profile" class="hidden sp-tab-view space-y-4">
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-base flex items-center justify-center">
-                            <i data-lucide="user-check" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 id="sp-prof-name" class="text-base font-extrabold text-slate-900">Employee Name</h3>
-                            <p id="sp-prof-role" class="text-xs font-semibold text-indigo-600">Security Guard</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2 text-xs">
-                        <div class="flex justify-between py-1.5 border-b border-slate-100">
-                            <span class="text-slate-500">Employee ID</span>
-                            <strong id="sp-prof-empid" class="font-mono text-slate-900">NIS-001</strong>
-                        </div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100">
-                            <span class="text-slate-500">App Login ID (Admin Allocated)</span>
-                            <strong id="sp-prof-loginid" class="font-mono text-indigo-700">NIS101</strong>
-                        </div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100">
-                            <span class="text-slate-500">UAN / EPF Number</span>
-                            <strong id="sp-prof-uan" class="font-mono text-slate-900">101489234511</strong>
-                        </div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100">
-                            <span class="text-slate-500">Monthly Basic + HRA</span>
-                            <strong id="sp-prof-salary" class="text-slate-900">₹14,000 + ₹3,000</strong>
-                        </div>
-                    </div>
-
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 space-y-2">
-                        <p data-hi="आपकी Login ID और Password केवल एडमिन द्वारा नियंत्रित हैं।" data-en="Your Login ID & Password are managed and allocated by the Admin.">आपकी Login ID और Password केवल एडमिन द्वारा नियंत्रित हैं।</p>
-                        <button type="button" onclick="requestPasswordResetFromAdmin()" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 active:scale-95 transition">
-                            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                            <span data-hi="पासवर्ड रीसेट के लिए एडमिन को अनुरोध भेजें" data-en="Request Password Reset from Admin">पासवर्ड रीसेट के लिए एडमिन को अनुरोध भेजें</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Staff Portal Bottom Navigation -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-3 py-1.5 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-            <button onclick="switchStaffPortalTab('attendance')" id="sp-tab-attendance" class="sp-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-emerald-700 bg-emerald-50 transition w-24">
-                <i data-lucide="qr-code" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="मेरी हाजिरी" data-en="Attendance">मेरी हाजिरी</span>
-            </button>
-            <button onclick="switchStaffPortalTab('salary')" id="sp-tab-salary" class="sp-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-emerald-700 transition w-24">
-                <i data-lucide="file-text" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="सैलरी / PF" data-en="Salary Slip">सैलरी / PF</span>
-            </button>
-            <button onclick="switchStaffPortalTab('profile')" id="sp-tab-profile" class="sp-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-emerald-700 transition w-24">
-                <i data-lucide="user-circle" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] font-bold" data-hi="प्रोफ़ाइल" data-en="My Profile">प्रोफ़ाइल</span>
-            </button>
-        </nav>
+    <div id="tab-qr" class="hidden bg-white rounded-xl border shadow-sm p-5 text-center space-y-4">
+      <h3 class="font-bold text-base">Site Check-In / Check-Out QR Code</h3>
+      <p class="text-xs text-slate-500">Print this QR and paste at the site gate. Staff must scan with GPS enabled.</p>
+      <div id="siteQrCanvas" class="flex justify-center p-4 bg-white border-2 border-dashed border-slate-300 rounded-xl w-fit mx-auto"></div>
+      <p id="qrSiteLabel" class="text-xs font-bold text-blue-700"></p>
+      <button onclick="window.print()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl no-print">
+        Print Site QR Poster
+      </button>
     </div>
 
-    <!-- APPLICATION STATE & LOGIC -->
-    <script>
-        const MAX_CAPACITY = 50;
-        const ADMIN_AUTH = { username: 'admin', password: 'admin123' };
-        let activeLang = 'hi'; // 'hi' or 'en'
-        let revealedPasswords = {}; // Tracks revealed passwords per staff ID in Admin card view
+    <div id="tab-staff" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border shadow-sm p-4 space-y-3">
+        <h3 class="font-bold text-sm">Add New Staff</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="stName" placeholder="Full Name" class="px-3 py-2 border rounded-lg text-xs" />
+          <input type="text" id="stId" placeholder="Staff ID (EMP101)" class="px-3 py-2 border rounded-lg text-xs uppercase" />
+          <input type="text" id="stPin" placeholder="Login PIN (4-digit)" class="px-3 py-2 border rounded-lg text-xs" />
+          <input type="number" id="stBasic" placeholder="Monthly Basic (₹)" class="px-3 py-2 border rounded-lg text-xs" />
+        </div>
+        <button onclick="addStaff()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg text-xs">
+          + Save Staff Profile
+        </button>
+      </div>
 
-        // GPS State
-        let currentGPSState = {
-            lat: '28.4595',
-            lng: '77.0266',
-            label: 'Sector 44 Duty Post, Gurugram',
-            mode: 'Live / Geo-Fence Verified'
-        };
+      <div class="bg-white rounded-xl border shadow-sm p-4">
+        <h3 class="font-bold text-sm mb-2">Registered Staff Directory</h3>
+        <div id="staffDirectoryList" class="divide-y text-xs"></div>
+      </div>
+    </div>
 
-        // Pre-seeded Security & Field Staff Data with Admin-Allocated Login Credentials
-        const INITIAL_STAFF = [
-            {
-                id: 'NIS-001',
-                loginId: 'NIS101',
-                password: 'guard101',
-                status: 'Active',
-                resetRequested: false,
-                name: 'राजेश कुमार शर्मा (Rajesh Kumar)',
-                role: 'Supervisor',
-                basic: 18000,
-                hra: 4500,
-                uan: '101489234511',
-                pfEnabled: true,
-                esicEnabled: false,
-                paidDays: 28
-            },
-            {
-                id: 'NIS-002',
-                loginId: 'NIS102',
-                password: 'guard102',
-                status: 'Active',
-                resetRequested: false,
-                name: 'अमित शर्मा (Amit Sharma)',
-                role: 'Security Guard',
-                basic: 14000,
-                hra: 3000,
-                uan: '101489234512',
-                pfEnabled: true,
-                esicEnabled: true,
-                paidDays: 26
-            },
-            {
-                id: 'NIS-003',
-                loginId: 'NIS103',
-                password: 'guard103',
-                status: 'Active',
-                resetRequested: false,
-                name: 'विक्रम सिंह (Vikram Singh)',
-                role: 'Security Officer',
-                basic: 16500,
-                hra: 3500,
-                uan: '101489234513',
-                pfEnabled: true,
-                esicEnabled: true,
-                paidDays: 27
-            },
-            {
-                id: 'NIS-004',
-                loginId: 'NIS104',
-                password: 'guard104',
-                status: 'Suspended',
-                resetRequested: false,
-                name: 'सुरेंद्र पाल (Surendra Pal)',
-                role: 'Security Guard',
-                basic: 13500,
-                hra: 2500,
-                uan: '101489234514',
-                pfEnabled: true,
-                esicEnabled: true,
-                paidDays: 25
-            }
-        ];
+    <div id="tab-payroll" class="hidden bg-white rounded-xl border shadow-sm p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-sm">Monthly Payroll (12% PF & 0.75% ESIC)</h3>
+        <button onclick="window.print()" class="bg-slate-800 text-white text-[11px] px-3 py-1.5 rounded-lg no-print">Print Sheet</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 border-b">
+              <th class="p-2">Staff</th>
+              <th class="p-2">Days</th>
+              <th class="p-2">Gross</th>
+              <th class="p-2">PF (12%)</th>
+              <th class="p-2">ESIC (0.75%)</th>
+              <th class="p-2">Net Pay</th>
+            </tr>
+          </thead>
+          <tbody id="payrollTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-        const INITIAL_LOGS = [
-            {
-                empId: 'NIS-001',
-                empName: 'राजेश कुमार शर्मा',
-                role: 'Supervisor',
-                action: 'CHECK-IN',
-                time: '08:52 AM',
-                date: '10 Dec 2026',
-                lat: '28.4595',
-                lng: '77.0266',
-                site: 'ONENIS-POST-01'
-            },
-            {
-                empId: 'NIS-002',
-                empName: 'अमित शर्मा',
-                role: 'Security Guard',
-                action: 'CHECK-IN',
-                time: '09:01 AM',
-                date: '10 Dec 2026',
-                lat: '28.4596',
-                lng: '77.0268',
-                site: 'ONENIS-POST-01'
-            }
-        ];
+  <!-- STAFF PORTAL -->
+  <section id="staffDashboard" class="hidden max-w-md mx-auto p-4 space-y-4">
+    <div class="bg-white rounded-2xl border shadow-sm p-4 text-center space-y-3">
+      <h2 id="staffWelcome" class="font-bold text-base">Welcome</h2>
+      <p class="text-xs text-slate-500">Scan the official Site QR Code to punch In or Out with GPS verification.</p>
 
-        // Load from localStorage
-        let staffList = JSON.parse(localStorage.getItem('onenis_v3_staff')) || INITIAL_STAFF;
-        let attendanceRecords = JSON.parse(localStorage.getItem('onenis_v3_logs')) || INITIAL_LOGS;
-        let currentSession = JSON.parse(localStorage.getItem('onenis_v3_session')) || null;
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="startScanner('IN')" class="bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs shadow">
+          Scan QR: PUNCH IN
+        </button>
+        <button onclick="startScanner('OUT')" class="bg-amber-600 text-white font-bold py-3 rounded-xl text-xs shadow">
+          Scan QR: PUNCH OUT
+        </button>
+      </div>
 
-        function saveToStorage() {
-            localStorage.setItem('onenis_v3_staff', JSON.stringify(staffList));
-            localStorage.setItem('onenis_v3_logs', JSON.stringify(attendanceRecords));
-            renderAllUI();
+      <div id="reader" class="w-full rounded-xl overflow-hidden hidden mt-3"></div>
+      <p id="scanStatus" class="text-xs font-semibold text-blue-700"></p>
+    </div>
+
+    <div class="bg-white rounded-xl border shadow-sm p-4">
+      <h3 class="font-bold text-xs uppercase text-slate-500 mb-2">My Recent Punches</h3>
+      <div id="myPunchesList" class="space-y-2 text-xs"></div>
+    </div>
+  </section>
+
+  <script>
+    // ==================== PERMANENT LIVE EMAILJS CREDENTIALS ====================
+    const EJS_PUBLIC_KEY = "nXRHPgcjeUAFYcJ1g";
+    const EJS_SERVICE_ID = "service_5wcjp5r";
+    const EJS_TEMPLATE_ID = "template_v7x46sl";
+
+    let isRegisterMode = false;
+    let generatedOTP = null;
+    let otpExpiry = 0;
+    let resendTimer = null;
+    let html5QrCode = null;
+
+    const getDB = (key, def) => JSON.parse(localStorage.getItem(key) || JSON.stringify(def));
+    const setDB = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      emailjs.init(EJS_PUBLIC_KEY);
+      const session = getDB("qrpro_session", null);
+      if (session) {
+        if (session.role === "admin") openAdminPanel(session);
+        if (session.role === "staff") openStaffPanel(session);
+      }
+    });
+
+    function switchAuthRole(role) {
+      document.getElementById("authMsg").textContent = "";
+      if (role === "admin") {
+        document.getElementById("adminAuthBox").classList.remove("hidden");
+        document.getElementById("staffAuthBox").classList.add("hidden");
+        document.getElementById("tabAdminAuth").className = "py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm";
+        document.getElementById("tabStaffAuth").className = "py-2 text-sm font-bold rounded-lg text-slate-600";
+      } else {
+        document.getElementById("adminAuthBox").classList.add("hidden");
+        document.getElementById("staffAuthBox").classList.remove("hidden");
+        document.getElementById("tabStaffAuth").className = "py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm";
+        document.getElementById("tabAdminAuth").className = "py-2 text-sm font-bold rounded-lg text-slate-600";
+      }
+    }
+
+    function toggleAdminMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("companyField").classList.toggle("hidden", !isRegisterMode);
+      document.getElementById("adminAuthTitle").textContent = isRegisterMode
+        ? "Register New Admin (5-Digit OTP)"
+        : "Admin Login (Email OTP)";
+      document.getElementById("toggleModeBtn").textContent = isRegisterMode
+        ? "Already Registered? Login"
+        : "New Company? Register";
+    }
+
+    async function sendReal5DigitOTP() {
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const company = document.getElementById("regCompany").value.trim() || "One NIS";
+      const msg = document.getElementById("authMsg");
+
+      msg.textContent = "";
+      if (!email || !email.includes("@")) {
+        msg.textContent = "Please enter a valid Admin Email address.";
+        return;
+      }
+
+      const admins = getDB("qrpro_admins", {});
+      if (isRegisterMode) {
+        if (admins[email]) {
+          msg.textContent = "This email is already registered. Switch to Login.";
+          return;
         }
-
-        // ================= INITIALIZE ON LOAD =================
-        window.onload = function () {
-            lucide.createIcons();
-
-            // Generate Real Scannable QR Code in Admin Attendance Tab, Modal & Staff Portal
-            new QRCode(document.getElementById('inline-site-qr'), {
-                text: 'ONENIS-POST-01|LAT:28.4595|LNG:77.0266',
-                width: 82,
-                height: 82,
-                colorDark: '#0f172a',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
-            new QRCode(document.getElementById('sp-inline-qr'), {
-                text: 'ONENIS-POST-01|LAT:28.4595|LNG:77.0266',
-                width: 74,
-                height: 74,
-                colorDark: '#0f172a',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
-            new QRCode(document.getElementById('modal-qrcode-container'), {
-                text: 'ONENIS-POST-01|LAT:28.4595|LNG:77.0266',
-                width: 170,
-                height: 170,
-                colorDark: '#0f172a',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.H
-            });
-
-            detectRealGPS(false);
-            applySessionRouting();
-        };
-
-        // ================= AUTHENTICATION & SESSION ROUTING =================
-        function applySessionRouting() {
-            const loginScreen = document.getElementById('loginScreen');
-            const adminShell = document.getElementById('adminAppShell');
-            const staffShell = document.getElementById('staffPortalShell');
-
-            loginScreen.classList.add('hidden');
-            adminShell.classList.add('hidden');
-            staffShell.classList.add('hidden');
-
-            if (!currentSession) {
-                loginScreen.classList.remove('hidden');
-                renderDemoCredentialsList();
-            } else if (currentSession.role === 'admin') {
-                adminShell.classList.remove('hidden');
-                renderAllUI();
-            } else if (currentSession.role === 'staff') {
-                const emp = staffList.find(s => s.id === currentSession.empId);
-                if (!emp || emp.status !== 'Active') {
-                    logoutSession();
-                    return;
-                }
-                staffShell.classList.remove('hidden');
-                renderStaffPortal();
-            }
-            lucide.createIcons();
+      } else {
+        if (!admins[email]) {
+          msg.textContent = "Email not registered. Click 'New Company? Register' first.";
+          return;
         }
+      }
 
-        function switchLoginRole(role) {
-            const adminTab = document.getElementById('login-tab-admin');
-            const staffTab = document.getElementById('login-tab-staff');
-            const adminForm = document.getElementById('admin-login-form');
-            const staffForm = document.getElementById('staff-login-form');
-            document.getElementById('login-error-box').classList.add('hidden');
+      // Generate 5-digit OTP (10000 - 99999)
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      generatedOTP = String(10000 + (array[0] % 90000));
+      otpExpiry = Date.now() + 5 * 60 * 1000;
 
-            if (role === 'admin') {
-                adminTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-sm flex items-center justify-center space-x-1.5 transition';
-                staffTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center space-x-1.5 transition';
-                adminForm.classList.remove('hidden');
-                staffForm.classList.add('hidden');
-            } else {
-                staffTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-emerald-700 shadow-sm flex items-center justify-center space-x-1.5 transition';
-                adminTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center space-x-1.5 transition';
-                staffForm.classList.remove('hidden');
-                adminForm.classList.add('hidden');
-            }
-            lucide.createIcons();
+      const expiryTimeStr = new Date(otpExpiry).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending 5-Digit OTP...";
+
+      try {
+        // Sends both {{passcode}} (default EmailJS OTP template) and {{otp_code}}
+        await emailjs.send(EJS_SERVICE_ID, EJS_TEMPLATE_ID, {
+          to_email: email,
+          passcode: generatedOTP,
+          otp_code: generatedOTP,
+          time: expiryTimeStr,
+          company_name: isRegisterMode ? company : admins[email].company
+        });
+
+        document.getElementById("emailStep").classList.add("hidden");
+        document.getElementById("otpStep").classList.remove("hidden");
+        document.getElementById("displayTargetEmail").textContent = email;
+        document.querySelectorAll(".otp-box").forEach(b => (b.value = ""));
+        document.querySelectorAll(".otp-box")[0].focus();
+        startResendCountdown();
+      } catch (err) {
+        msg.textContent = "Failed to send OTP email. Check internet connection and retry.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send 5-Digit OTP to Email";
+      }
+    }
+
+    function moveNext(el, idx) {
+      el.value = el.value.replace(/[^0-9]/g, "");
+      const boxes = document.querySelectorAll(".otp-box");
+      if (el.value && idx < 4) boxes[idx + 1].focus();
+    }
+
+    function moveBack(e, el, idx) {
+      const boxes = document.querySelectorAll(".otp-box");
+      if (e.key === "Backspace" && !el.value && idx > 0) boxes[idx - 1].focus();
+    }
+
+    function startResendCountdown() {
+      let sec = 45;
+      const btn = document.getElementById("resendBtn");
+      btn.disabled = true;
+      clearInterval(resendTimer);
+      resendTimer = setInterval(() => {
+        sec--;
+        btn.textContent = sec > 0 ? `Resend in ${sec}s` : "Resend OTP";
+        if (sec <= 0) {
+          clearInterval(resendTimer);
+          btn.disabled = false;
         }
+      }, 1000);
+    }
 
-        function showLoginError(msg) {
-            const box = document.getElementById('login-error-box');
-            document.getElementById('login-error-msg').textContent = msg;
-            box.classList.remove('hidden');
-            lucide.createIcons();
+    function resetEmailStep() {
+      generatedOTP = null;
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("emailStep").classList.remove("hidden");
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function verify5DigitOTP() {
+      const entered = Array.from(document.querySelectorAll(".otp-box")).map(b => b.value).join("");
+      const msg = document.getElementById("authMsg");
+
+      if (entered.length !== 5) {
+        msg.textContent = "Enter all 5 digits of the OTP.";
+        return;
+      }
+      if (!generatedOTP || Date.now() > otpExpiry) {
+        msg.textContent = "OTP expired. Please request a new 5-digit OTP.";
+        return;
+      }
+      if (entered !== generatedOTP) {
+        msg.textContent = "Invalid 5-digit OTP. Check your email and try again.";
+        return;
+      }
+
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const admins = getDB("qrpro_admins", {});
+
+      if (isRegisterMode) {
+        const company = document.getElementById("regCompany").value.trim() || "One NIS";
+        admins[email] = { email, company, siteCode: "SITE-" + Math.floor(1000 + Math.random() * 9000) };
+        setDB("qrpro_admins", admins);
+      }
+
+      const session = { role: "admin", ...admins[email] };
+      setDB("qrpro_session", session);
+      generatedOTP = null;
+      openAdminPanel(session);
+    }
+
+    function openAdminPanel(session) {
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("headerSub").textContent = session.company + " (" + session.email + ")";
+
+      const qrBox = document.getElementById("siteQrCanvas");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, { text: session.siteCode, width: 200, height: 200 });
+      document.getElementById("qrSiteLabel").textContent = "Site Verification Code: " + session.siteCode;
+
+      refreshAdminData();
+    }
+
+    function showAdminTab(tab) {
+      ["overview", "qr", "staff", "payroll"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).className =
+          t === tab
+            ? "admin-tab py-2 text-xs font-bold rounded-lg bg-blue-600 text-white"
+            : "admin-tab py-2 text-xs font-bold rounded-lg text-slate-600";
+      });
+      refreshAdminData();
+    }
+
+    function addStaff() {
+      const name = document.getElementById("stName").value.trim();
+      const id = document.getElementById("stId").value.trim().toUpperCase();
+      const pin = document.getElementById("stPin").value.trim();
+      const basic = Number(document.getElementById("stBasic").value || 0);
+
+      if (!name || !id || !pin) return alert("Fill Name, Staff ID, and PIN.");
+      const staff = getDB("qrpro_staff", []);
+      if (staff.some(s => s.id === id)) return alert("Staff ID already exists.");
+
+      staff.push({ id, name, pin, basic });
+      setDB("qrpro_staff", staff);
+      document.getElementById("stName").value = "";
+      document.getElementById("stId").value = "";
+      document.getElementById("stPin").value = "";
+      document.getElementById("stBasic").value = "";
+      refreshAdminData();
+    }
+
+    function refreshAdminData() {
+      const staff = getDB("qrpro_staff", []);
+      const logs = getDB("qrpro_logs", []);
+      const today = new Date().toLocaleDateString("en-IN");
+
+      const todayPresentIds = new Set(logs.filter(l => l.date === today && l.type === "IN").map(l => l.staffId));
+      document.getElementById("kpiTotal").textContent = staff.length;
+      document.getElementById("kpiPresent").textContent = todayPresentIds.size;
+      document.getElementById("kpiAbsent").textContent = Math.max(0, staff.length - todayPresentIds.size);
+
+      document.getElementById("attendanceLogList").innerHTML = logs.length
+        ? logs.slice().reverse().map(l => `
+            <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
+              <div>
+                <p class="font-bold text-slate-800">${l.staffName} (${l.staffId})</p>
+                <p class="text-[11px] text-slate-500">${l.date} • ${l.time} • GPS: ${l.gps}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded font-bold text-[11px] ${l.type === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${l.type}
+              </span>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400">No attendance punches recorded yet.</p>`;
+
+      document.getElementById("staffDirectoryList").innerHTML = staff.map(s => `
+        <div class="py-2.5 flex justify-between items-center">
+          <div>
+            <p class="font-bold">${s.name} <span class="text-blue-600">(${s.id})</span></p>
+            <p class="text-[11px] text-slate-500">PIN: ${s.pin} • Basic: ₹${s.basic}</p>
+          </div>
+          <button onclick="removeStaff('${s.id}')" class="text-red-600 font-semibold">Delete</button>
+        </div>
+      `).join("");
+
+      document.getElementById("payrollTableBody").innerHTML = staff.map(s => {
+        const days = new Set(logs.filter(l => l.staffId === s.id && l.type === "IN").map(l => l.date)).size;
+        const earned = Math.round((s.basic / 26) * days);
+        const pf = Math.round(earned * 0.12);
+        const esic = Math.round(earned * 0.0075);
+        const net = Math.max(0, earned - pf - esic);
+        return `
+          <tr>
+            <td class="p-2 font-semibold">${s.name}</td>
+            <td class="p-2">${days}</td>
+            <td class="p-2">₹${earned}</td>
+            <td class="p-2 text-red-600">-₹${pf}</td>
+            <td class="p-2 text-red-600">-₹${esic}</td>
+            <td class="p-2 font-bold text-emerald-700">₹${net}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function removeStaff(id) {
+      const staff = getDB("qrpro_staff", []).filter(s => s.id !== id);
+      setDB("qrpro_staff", staff);
+      refreshAdminData();
+    }
+
+    function loginStaff() {
+      const id = document.getElementById("staffLoginId").value.trim().toUpperCase();
+      const pin = document.getElementById("staffLoginPass").value.trim();
+      const staff = getDB("qrpro_staff", []).find(s => s.id === id && s.pin === pin);
+
+      if (!staff) {
+        document.getElementById("authMsg").textContent = "Invalid Staff ID or PIN.";
+        return;
+      }
+      const session = { role: "staff", ...staff };
+      setDB("qrpro_session", session);
+      openStaffPanel(session);
+    }
+
+    function openStaffPanel(session) {
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("staffDashboard").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("staffWelcome").textContent = `${session.name} (${session.id})`;
+      renderStaffPunches(session.id);
+    }
+
+    function startScanner(type) {
+      const status = document.getElementById("scanStatus");
+      const readerEl = document.getElementById("reader");
+      readerEl.classList.remove("hidden");
+      status.textContent = "Opening camera & fetching GPS location...";
+
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        (decodedText) => {
+          html5QrCode.stop().then(() => readerEl.classList.add("hidden"));
+          recordVerifiedAttendance(decodedText, type);
         }
+      ).catch(() => {
+        status.textContent = "Camera permission denied or unavailable.";
+      });
+    }
 
-        function handleAdminLogin(event) {
-            event.preventDefault();
-            const user = document.getElementById('admin-username-input').value.trim();
-            const pass = document.getElementById('admin-password-input').value.trim();
+    function recordVerifiedAttendance(qrCodeValue, type) {
+      const status = document.getElementById("scanStatus");
+      const session = getDB("qrpro_session", null);
 
-            if (user === ADMIN_AUTH.username && pass === ADMIN_AUTH.password) {
-                currentSession = { role: 'admin', username: user };
-                localStorage.setItem('onenis_v3_session', JSON.stringify(currentSession));
-                document.getElementById('login-error-box').classList.add('hidden');
-                applySessionRouting();
-                showSnackbar('Admin Login Successful!');
-            } else {
-                showLoginError(activeLang === 'hi'
-                    ? 'गलत एडमिन यूजरनेम या पासवर्ड! (डेमो: admin / admin123)'
-                    : 'Invalid Admin username or password! (Demo: admin / admin123)');
-            }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const gps = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          const logs = getDB("qrpro_logs", []);
+          logs.push({
+            staffId: session.id,
+            staffName: session.name,
+            type,
+            qr: qrCodeValue,
+            gps,
+            date: new Date().toLocaleDateString("en-IN"),
+            time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+          });
+          setDB("qrpro_logs", logs);
+          status.textContent = `Success! ${type} marked at GPS (${gps})`;
+          renderStaffPunches(session.id);
+        },
+        () => {
+          status.textContent = "GPS Location is mandatory to mark attendance. Enable Location and retry.";
         }
-
-        function handleStaffLogin(event) {
-            event.preventDefault();
-            const loginId = document.getElementById('staff-login-id-input').value.trim().toUpperCase();
-            const password = document.getElementById('staff-login-pass-input').value.trim();
-
-            const matchedEmp = staffList.find(s => (s.loginId || '').toUpperCase() === loginId);
-
-            if (!matchedEmp || matchedEmp.password !== password) {
-                showLoginError(activeLang === 'hi'
-                    ? 'अमान्य Staff Login ID या Password! कृपया एडमिन द्वारा दी गई ID जांचें।'
-                    : 'Invalid Staff Login ID or Password! Please check Admin-allocated credentials.');
-                return;
-            }
-
-            if (matchedEmp.status !== 'Active') {
-                showLoginError(activeLang === 'hi'
-                    ? 'आपका खाता एडमिन द्वारा निलंबित (Suspended) किया गया है। एडमिन से संपर्क करें।'
-                    : 'Your account is Suspended by Admin. Please contact your Supervisor/Admin.');
-                return;
-            }
-
-            currentSession = { role: 'staff', empId: matchedEmp.id };
-            localStorage.setItem('onenis_v3_session', JSON.stringify(currentSession));
-            document.getElementById('login-error-box').classList.add('hidden');
-            applySessionRouting();
-            showSnackbar(`Welcome, ${matchedEmp.name.split('(')[0].trim()}!`);
-        }
-
-        function logoutSession() {
-            currentSession = null;
-            localStorage.removeItem('onenis_v3_session');
-            applySessionRouting();
-        }
-
-        function fillDemoLogin(role, id, pass) {
-            switchLoginRole(role);
-            if (role === 'admin') {
-                document.getElementById('admin-username-input').value = id;
-                document.getElementById('admin-password-input').value = pass;
-            } else {
-                document.getElementById('staff-login-id-input').value = id;
-                document.getElementById('staff-login-pass-input').value = pass;
-            }
-        }
-
-        function renderDemoCredentialsList() {
-            const container = document.getElementById('demo-credentials-list');
-            const activeStaff = staffList.filter(s => s.status === 'Active').slice(0, 2);
-
-            let html = `
-                <button type="button" onclick="fillDemoLogin('admin', 'admin', 'admin123')" class="w-full bg-white hover:bg-amber-100/60 border border-amber-200 px-3 py-1.5 rounded-xl flex justify-between items-center text-left transition">
-                    <span class="font-bold text-indigo-800">Admin Mode</span>
-                    <span class="font-mono text-slate-700">admin / admin123</span>
-                </button>
-            `;
-
-            activeStaff.forEach(emp => {
-                html += `
-                    <button type="button" onclick="fillDemoLogin('staff', '${emp.loginId}', '${emp.password}')" class="w-full bg-white hover:bg-amber-100/60 border border-amber-200 px-3 py-1.5 rounded-xl flex justify-between items-center text-left transition">
-                        <span class="font-bold text-emerald-800 truncate max-w-[140px]">${emp.name.split('(')[0].trim()}</span>
-                        <span class="font-mono text-slate-700">${emp.loginId} / ${emp.password}</span>
-                    </button>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function toggleInputVisibility(inputId) {
-            const inp = document.getElementById(inputId);
-            inp.type = inp.type === 'password' ? 'text' : 'password';
-        }
-
-        // ================= BILINGUAL TOGGLE =================
-        function toggleLanguage() {
-            activeLang = activeLang === 'hi' ? 'en' : 'hi';
-            document.querySelectorAll('.lang-toggle-text').forEach(el => {
-                el.textContent = activeLang === 'hi' ? 'English' : 'हिंदी';
-            });
-            document.querySelectorAll('[data-hi]').forEach(el => {
-                el.textContent = el.getAttribute(`data-${activeLang}`);
-            });
-            showSnackbar(activeLang === 'hi' ? 'भाषा बदलकर हिंदी कर दी गई है' : 'Language switched to English');
-        }
-
-        // ================= ADMIN TAB NAVIGATION =================
-        function switchTab(tabId) {
-            document.querySelectorAll('#adminAppShell .tab-view').forEach(view => {
-                view.classList.remove('active');
-            });
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) targetView.classList.add('active');
-
-            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-                btn.classList.remove('text-indigo-700', 'bg-indigo-50');
-                btn.classList.add('text-slate-500');
-            });
-            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-500');
-                activeBtn.classList.add('text-indigo-700', 'bg-indigo-50');
-            }
-
-            lucide.createIcons();
-        }
-
-        // ================= STAFF CRUD (1–50 EMPLOYEES + CREDENTIALS) =================
-        function generateRandomStaffPassword() {
-            const randNum = Math.floor(1000 + Math.random() * 9000);
-            const passInput = document.getElementById('form-emp-password');
-            passInput.value = `NIS@${randNum}`;
-            passInput.type = 'text';
-            showSnackbar(`Generated Password: NIS@${randNum}`);
-        }
-
-        function openStaffModal(editIdx = -1) {
-            if (editIdx === -1 && staffList.length >= MAX_CAPACITY) {
-                showSnackbar('Maximum limit of 50 employees reached!', true);
-                return;
-            }
-
-            const modal = document.getElementById('staff-modal');
-            const heading = document.getElementById('staff-modal-heading');
-            document.getElementById('form-edit-index').value = editIdx;
-
-            if (editIdx >= 0) {
-                const emp = staffList[editIdx];
-                heading.textContent = 'कर्मचारी व लॉगिन एडिट करें (Edit Staff)';
-                document.getElementById('form-emp-id').value = emp.id;
-                document.getElementById('form-emp-role').value = emp.role;
-                document.getElementById('form-emp-name').value = emp.name;
-                document.getElementById('form-emp-basic').value = emp.basic;
-                document.getElementById('form-emp-hra').value = emp.hra;
-                document.getElementById('form-emp-uan').value = emp.uan === 'Not Linked' ? '' : emp.uan;
-                document.getElementById('form-emp-days').value = emp.paidDays;
-                document.getElementById('form-emp-pf').checked = emp.pfEnabled;
-                document.getElementById('form-emp-esic').checked = emp.esicEnabled;
-                document.getElementById('form-emp-login-id').value = emp.loginId || `NIS${100 + editIdx + 1}`;
-                document.getElementById('form-emp-password').value = emp.password || `guard${100 + editIdx + 1}`;
-                document.getElementById('form-emp-password').type = 'password';
-                document.getElementById('form-emp-status').value = emp.status || 'Active';
-            } else {
-                heading.textContent = 'नया कर्मचारी व लॉगिन जोड़ें (Add Staff)';
-                document.getElementById('staff-form').reset();
-                const nextSeq = String(staffList.length + 1).padStart(3, '0');
-                const nextLoginNum = 100 + staffList.length + 1;
-                document.getElementById('form-emp-id').value = `NIS-${nextSeq}`;
-                document.getElementById('form-emp-login-id').value = `NIS${nextLoginNum}`;
-                document.getElementById('form-emp-password').value = `guard${nextLoginNum}`;
-                document.getElementById('form-emp-password').type = 'text';
-                document.getElementById('form-emp-status').value = 'Active';
-                document.getElementById('form-emp-days').value = 26;
-                document.getElementById('form-emp-pf').checked = true;
-                document.getElementById('form-emp-esic').checked = true;
-            }
-
-            modal.classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeStaffModal() {
-            document.getElementById('staff-modal').classList.add('hidden');
-        }
-
-        function saveStaffRecord(event) {
-            event.preventDefault();
-            const editIdx = parseInt(document.getElementById('form-edit-index').value);
-            const loginIdVal = document.getElementById('form-emp-login-id').value.trim().toUpperCase();
-            const passwordVal = document.getElementById('form-emp-password').value.trim();
-
-            // Check uniqueness of Login ID
-            const duplicateIdx = staffList.findIndex(s => (s.loginId || '').toUpperCase() === loginIdVal);
-            if (duplicateIdx !== -1 && duplicateIdx !== editIdx) {
-                showSnackbar(`Login ID "${loginIdVal}" is already assigned to another staff!`, true);
-                return;
-            }
-
-            const record = {
-                id: document.getElementById('form-emp-id').value.trim(),
-                loginId: loginIdVal,
-                password: passwordVal,
-                status: document.getElementById('form-emp-status').value,
-                resetRequested: false,
-                role: document.getElementById('form-emp-role').value,
-                name: document.getElementById('form-emp-name').value.trim(),
-                basic: parseFloat(document.getElementById('form-emp-basic').value) || 0,
-                hra: parseFloat(document.getElementById('form-emp-hra').value) || 0,
-                uan: document.getElementById('form-emp-uan').value.trim() || 'Not Linked',
-                paidDays: Math.min(Math.max(parseInt(document.getElementById('form-emp-days').value) || 0, 0), 31),
-                pfEnabled: document.getElementById('form-emp-pf').checked,
-                esicEnabled: document.getElementById('form-emp-esic').checked
-            };
-
-            if (editIdx >= 0) {
-                staffList[editIdx] = record;
-                showSnackbar(`Updated ${record.name} (${record.loginId})`);
-            } else {
-                staffList.push(record);
-                showSnackbar(`${record.name} added! Login ID: ${record.loginId}`);
-            }
-
-            closeStaffModal();
-            saveToStorage();
-        }
-
-        function toggleRevealCardPassword(empId) {
-            revealedPasswords[empId] = !revealedPasswords[empId];
-            renderStaffList();
-            lucide.createIcons();
-        }
-
-        function copyStaffCredentialsToWhatsApp(idx) {
-            const emp = staffList[idx];
-            const message = activeLang === 'hi'
-                ? `*one NIS App Login*\nकर्मचारी: ${emp.name}\nपद: ${emp.role}\nLogin ID: *${emp.loginId}*\nPassword: *${emp.password}*\nऐप खोलें और QR + GPS से अपनी हाजिरी दर्ज करें।`
-                : `*one NIS App Login*\nName: ${emp.name}\nRole: ${emp.role}\nLogin ID: *${emp.loginId}*\nPassword: *${emp.password}*\nUse these credentials to punch QR + GPS attendance & view PF Salary Slip.`;
-
-            const tempArea = document.createElement('textarea');
-            tempArea.value = message;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-
-            showSnackbar(activeLang === 'hi'
-                ? `${emp.loginId} के लॉगिन विवरण WhatsApp के लिए कॉपी हो गए!`
-                : `Copied WhatsApp login details for ${emp.loginId}!`);
-        }
-
-        function quickResetStaffPassword(idx) {
-            const emp = staffList[idx];
-            const newPass = `NIS@${Math.floor(1000 + Math.random() * 9000)}`;
-            emp.password = newPass;
-            emp.resetRequested = false;
-            revealedPasswords[emp.id] = true;
-            saveToStorage();
-            showSnackbar(`Password reset for ${emp.loginId}: ${newPass}`);
-        }
-
-        // ================= SNACKBAR NOTIFICATION =================
-        function showSnackbar(message, isError = false) {
-            const bar = document.getElementById('snackbar');
-            const textEl = document.getElementById('snackbar-text');
-            const iconEl = document.getElementById('snackbar-icon');
-
-            textEl.textContent = message;
-            iconEl.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
-            iconEl.className = isError ? 'w-5 h-5 text-rose-400 shrink-0' : 'w-5 h-5 text-emerald-400 shrink-0';
-            lucide.createIcons();
-
-            bar.classList.remove('opacity-0', '-translate-y-3');
-            bar.classList.add('opacity-100', 'translate-y-0');
-
-            setTimeout(() => {
-                bar.classList.remove('opacity-100', 'translate-y-0');
-                bar.classList.add('opacity-0', '-translate-y-3');
-            }, 2800);
-        }
-
-        // ================= HTML5 GEOLOCATION & MANUAL TEST =================
-        function detectRealGPS(notify = false) {
-            const preset = document.getElementById('manual-gps-preset');
-            if (preset) preset.value = 'live';
-
-            if ('geolocation' in navigator) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        currentGPSState.lat = position.coords.latitude.toFixed(4);
-                        currentGPSState.lng = position.coords.longitude.toFixed(4);
-                        currentGPSState.mode = '✓ Live Device GPS Locked';
-                        updateGPSDisplay();
-                        if (notify) showSnackbar(`Live GPS Locked: ${currentGPSState.lat}, ${currentGPSState.lng}`);
-                    },
-                    () => {
-                        // Fallback if permission denied or desktop environment
-                        currentGPSState.lat = '28.4595';
-                        currentGPSState.lng = '77.0266';
-                        currentGPSState.mode = '✓ Duty Post Geo-Fence (Fallback GPS)';
-                        updateGPSDisplay();
-                        if (notify) showSnackbar('Duty Site GPS Verified (28.4595, 77.0266)');
-                    },
-                    { enableHighAccuracy: true, timeout: 4000 }
-                );
-            } else {
-                updateGPSDisplay();
-            }
-        }
-
-        function applyManualGPSPreset() {
-            const val = document.getElementById('manual-gps-preset').value;
-            if (val === 'live') {
-                detectRealGPS(true);
-                return;
-            }
-            const [lat, lng, label] = val.split(',');
-            currentGPSState.lat = lat;
-            currentGPSState.lng = lng;
-            currentGPSState.mode = `✓ Test Location: ${label}`;
-            updateGPSDisplay();
-            showSnackbar(`Test GPS set to ${label}`);
-        }
-
-        function updateGPSDisplay() {
-            document.getElementById('gps-coords-text').textContent = `Lat: ${currentGPSState.lat}° N, Lng: ${currentGPSState.lng}° E`;
-            document.getElementById('gps-source-badge').textContent = currentGPSState.mode;
-        }
-
-        function simulateQRScanEffect() {
-            showSnackbar('QR Code Verified: ONENIS-POST-01 • Ready to Check-In/Out');
-        }
-
-        // ================= RECORD QR + GPS ATTENDANCE =================
-        function recordAttendance(actionType) {
-            if (staffList.length === 0) {
-                showSnackbar('Please add at least 1 employee first!', true);
-                return;
-            }
-
-            const selectedId = document.getElementById('attendance-emp-select').value;
-            const emp = staffList.find(s => s.id === selectedId);
-            if (!emp) return;
-
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
-            const entry = {
-                empId: emp.id,
-                empName: emp.name.split('(')[0].trim(),
-                role: emp.role,
-                action: actionType,
-                time: timeStr,
-                date: dateStr,
-                lat: currentGPSState.lat,
-                lng: currentGPSState.lng,
-                site: 'ONENIS-POST-01'
-            };
-
-            attendanceRecords.unshift(entry);
-
-            // Auto-increment Paid Days on Check-In (up to 30)
-            if (actionType === 'CHECK-IN' && emp.paidDays < 30) {
-                emp.paidDays += 1;
-            }
-
-            saveToStorage();
-            showSnackbar(`${entry.empName}: ${actionType} at ${timeStr} (${currentGPSState.lat}, ${currentGPSState.lng})`);
-        }
-
-        function deleteStaffRecord(idx) {
-            const removed = staffList.splice(idx, 1);
-            saveToStorage();
-            showSnackbar(`Removed ${removed[0].name}`, true);
-        }
-
-        function adjustPaidDays(idx, delta) {
-            const updated = staffList[idx].paidDays + delta;
-            if (updated >= 0 && updated <= 31) {
-                staffList[idx].paidDays = updated;
-                saveToStorage();
-            }
-        }
-
-        // ================= PAYROLL CALCULATION ENGINE =================
-        function computePayroll(emp) {
-            const monthDays = 30;
-            const days = Math.min(Math.max(emp.paidDays || 0, 0), 31);
-
-            const earnedBasic = Math.round((emp.basic / monthDays) * days);
-            const earnedHra = Math.round((emp.hra / monthDays) * days);
-            const grossSalary = earnedBasic + earnedHra;
-
-            // EPF 12% on Earned Basic (capped at ₹15,000 statutory ceiling)
-            const pfWage = Math.min(earnedBasic, 15000);
-            const employeePF = emp.pfEnabled ? Math.round(pfWage * 0.12) : 0;
-            const employerPF = emp.pfEnabled ? Math.round(pfWage * 0.12) : 0;
-
-            // ESIC 0.75% on Gross Salary (applicable when Gross <= ₹21,000)
-            const esicDeduction = (emp.esicEnabled && grossSalary <= 21000) ? Math.round(grossSalary * 0.0075) : 0;
-
-            const totalDeductions = employeePF + esicDeduction;
-            const netSalary = grossSalary - totalDeductions;
-
-            return {
-                days,
-                earnedBasic,
-                earnedHra,
-                grossSalary,
-                employeePF,
-                employerPF,
-                esicDeduction,
-                totalDeductions,
-                netSalary
-            };
-        }
-
-        // ================= PDF SALARY SLIP MODAL =================
-        function openPayslipModal(idx) {
-            const emp = staffList[idx];
-            const calc = computePayroll(emp);
-            const period = document.getElementById('payroll-month-picker').value;
-
-            document.getElementById('slip-period').textContent = period;
-            document.getElementById('slip-emp-name').textContent = emp.name;
-            document.getElementById('slip-emp-id').textContent = emp.id;
-            document.getElementById('slip-emp-role').textContent = emp.role;
-            document.getElementById('slip-emp-uan').textContent = emp.uan;
-            document.getElementById('slip-paid-days').textContent = `${calc.days} / 30 Days`;
-            document.getElementById('slip-esic-status').textContent = emp.esicEnabled ? 'Covered' : 'Exempt';
-
-            document.getElementById('slip-rate-basic').textContent = `₹${emp.basic.toLocaleString('en-IN')}`;
-            document.getElementById('slip-earned-basic').textContent = `₹${calc.earnedBasic.toLocaleString('en-IN')}`;
-            document.getElementById('slip-earned-hra').textContent = `₹${calc.earnedHra.toLocaleString('en-IN')}`;
-
-            document.getElementById('slip-ded-pf').textContent = `-₹${calc.employeePF.toLocaleString('en-IN')}`;
-            document.getElementById('slip-ded-esic').textContent = `-₹${calc.esicDeduction.toLocaleString('en-IN')}`;
-
-            document.getElementById('slip-gross-pay').textContent = `₹${calc.grossSalary.toLocaleString('en-IN')}`;
-            document.getElementById('slip-total-deductions').textContent = `-₹${calc.totalDeductions.toLocaleString('en-IN')}`;
-            document.getElementById('slip-net-payable').textContent = `₹${calc.netSalary.toLocaleString('en-IN')}`;
-            document.getElementById('slip-employer-pf-info').textContent =
-                `Employer 12% PF Contribution: ₹${calc.employerPF.toLocaleString('en-IN')} (Deposited separately to EPFO UAN)`;
-
-            const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-            document.getElementById('slip-generated-date').textContent = `Generated on: ${today}`;
-
-            document.getElementById('payslip-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closePayslipModal() {
-            document.getElementById('payslip-modal').classList.add('hidden');
-        }
-
-        function openSiteQRModal() {
-            document.getElementById('site-qr-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeSiteQRModal() {
-            document.getElementById('site-qr-modal').classList.add('hidden');
-        }
-
-        // ================= MASTER RENDER PIPELINE =================
-        function renderAllUI() {
-            renderDashboardKPIs();
-            renderAttendanceSection();
-            renderStaffList();
-            renderPayrollList();
-            lucide.createIcons();
-        }
-
-        function renderDashboardKPIs() {
-            const count = staffList.length;
-            const presentCount = new Set(attendanceRecords.filter(r => r.action === 'CHECK-IN').map(r => r.empId)).size;
-
-            let totalNet = 0;
-            let totalPF = 0;
-            staffList.forEach(emp => {
-                const c = computePayroll(emp);
-                totalNet += c.netSalary;
-                totalPF += c.employeePF;
-            });
-
-            document.getElementById('kpi-capacity-text').textContent = `${count} / 50`;
-            document.getElementById('kpi-capacity-bar').style.width = `${Math.min((count / 50) * 100, 100)}%`;
-
-            document.getElementById('kpi-total-staff').textContent = count;
-            document.getElementById('kpi-present-today').textContent = presentCount;
-            document.getElementById('kpi-est-payroll').textContent = `₹${totalNet.toLocaleString('en-IN')}`;
-            document.getElementById('kpi-total-pf').textContent = `₹${totalPF.toLocaleString('en-IN')}`;
-
-            // Recent 3 Logs
-            const feedEl = document.getElementById('dashboard-live-feed');
-            if (attendanceRecords.length === 0) {
-                feedEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No attendance logs yet.</p>`;
-                return;
-            }
-
-            feedEl.innerHTML = attendanceRecords.slice(0, 3).map(log => `
-                <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
-                    <div class="flex items-center space-x-2.5">
-                        <span class="px-2 py-1 rounded-lg text-[10px] font-black ${log.action === 'CHECK-IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                            ${log.action === 'CHECK-IN' ? 'IN' : 'OUT'}
-                        </span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">${log.empName} <span class="text-[10px] font-mono text-slate-400">(${log.empId})</span></div>
-                            <div class="text-[10px] text-slate-500 font-mono">GPS: ${log.lat}, ${log.lng}</div>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-xs font-extrabold text-slate-800">${log.time}</div>
-                        <div class="text-[10px] text-emerald-600 font-semibold">${log.site}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderAttendanceSection() {
-            const selectEl = document.getElementById('attendance-emp-select');
-            const prevVal = selectEl.value;
-            selectEl.innerHTML = staffList.map(emp =>
-                `<option value="${emp.id}">${emp.id} — ${emp.name} (${emp.role})</option>`
-            ).join('');
-            if (prevVal && staffList.some(e => e.id === prevVal)) {
-                selectEl.value = prevVal;
-            }
-
-            document.getElementById('attendance-total-badge').textContent = `${attendanceRecords.length} Logs`;
-            const listEl = document.getElementById('attendance-history-list');
-
-            listEl.innerHTML = attendanceRecords.map(log => `
-                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3 flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <span class="px-2 py-1 rounded-lg text-[10px] font-black ${log.action === 'CHECK-IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                            ${log.action}
-                        </span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-900">${log.empName} <span class="text-slate-400 font-mono">(${log.empId})</span></div>
-                            <div class="text-[10px] text-slate-500 font-mono mt-0.5">📍 ${log.lat}°N, ${log.lng}°E • ${log.site}</div>
-                        </div>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-xs font-extrabold text-slate-800">${log.time}</div>
-                        <div class="text-[10px] text-slate-400">${log.date}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderStaffList() {
-            const query = (document.getElementById('staff-search-input')?.value || '').toLowerCase();
-            document.getElementById('staff-capacity-sub').textContent = `सक्रिय स्टाफ: ${staffList.length} / 50`;
-
-            const filtered = staffList.filter(emp =>
-                emp.name.toLowerCase().includes(query) ||
-                emp.id.toLowerCase().includes(query) ||
-                (emp.loginId || '').toLowerCase().includes(query) ||
-                emp.role.toLowerCase().includes(query)
-            );
-
-            const container = document.getElementById('staff-cards-container');
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/70">No staff found matching your search.</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(emp => {
-                const realIdx = staffList.findIndex(s => s.id === emp.id);
-                const isRevealed = !!revealedPasswords[emp.id];
-                const isActive = emp.status === 'Active';
-
-                return `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${emp.resetRequested ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200/70'} space-y-2.5">
-                    <div class="flex items-start justify-between">
-                        <div class="flex items-start space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-100 font-black text-xs flex items-center justify-center shrink-0">
-                                ${emp.id.replace('NIS-', '#')}
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-1.5 flex-wrap">
-                                    <span class="text-sm font-bold text-slate-900">${emp.name}</span>
-                                    <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-                                        ${emp.status || 'Active'}
-                                    </span>
-                                </div>
-                                <div class="text-[11px] font-semibold text-indigo-600 mt-0.5">
-                                    ${emp.role} • Basic: ₹${emp.basic.toLocaleString('en-IN')} + HRA: ₹${emp.hra.toLocaleString('en-IN')}
-                                </div>
-                                <div class="text-[10px] text-slate-500 font-mono mt-0.5">
-                                    UAN: ${emp.uan} • Paid Days: <strong class="text-emerald-700">${emp.paidDays}/30</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex space-x-1.5 ml-2">
-                            <button onclick="openStaffModal(${realIdx})" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 flex items-center justify-center transition" title="Edit">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button onclick="deleteStaffRecord(${realIdx})" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition" title="Delete">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    ${emp.resetRequested ? `
-                        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between">
-                            <span>⚠ Staff requested password reset</span>
-                            <button onclick="quickResetStaffPassword(${realIdx})" class="underline text-amber-900 font-extrabold">Reset Now</button>
-                        </div>
-                    ` : ''}
-
-                    <!-- Admin-Allocated Login Credential Strip -->
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                        <div class="flex items-center space-x-2 text-[11px] font-mono">
-                            <span class="bg-indigo-100 text-indigo-800 font-extrabold px-2 py-0.5 rounded">ID: ${emp.loginId}</span>
-                            <span class="text-slate-700 font-bold">Pass: ${isRevealed ? emp.password : '••••••'}</span>
-                            <button onclick="toggleRevealCardPassword('${emp.id}')" class="text-slate-500 hover:text-indigo-600 p-0.5" title="Show/Hide Password">
-                                <i data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center space-x-1.5">
-                            <button onclick="copyStaffCredentialsToWhatsApp(${realIdx})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center space-x-1 active:scale-95 transition">
-                                <i data-lucide="copy" class="w-3 h-3"></i>
-                                <span>Copy Login</span>
-                            </button>
-                            <button onclick="quickResetStaffPassword(${realIdx})" class="bg-white border border-slate-200 hover:bg-amber-50 text-slate-700 px-2 py-1 rounded-lg text-[10px] font-bold active:scale-95 transition" title="Reset Password">
-                                Reset Pass
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        function renderPayrollList() {
-            const container = document.getElementById('payroll-cards-container');
-            let sumGross = 0, sumPF = 0, sumNet = 0;
-
-            container.innerHTML = staffList.map((emp, idx) => {
-                const c = computePayroll(emp);
-                sumGross += c.grossSalary;
-                sumPF += c.employeePF;
-                sumNet += c.netSalary;
-
-                return `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[10px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-bold">${emp.id}</span>
-                                <h4 class="text-sm font-extrabold text-slate-900">${emp.name}</h4>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">${emp.role} • UAN: ${emp.uan}</p>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[10px] font-semibold text-slate-400 block">Net Payable</span>
-                            <span class="text-base font-black text-emerald-700">₹${c.netSalary.toLocaleString('en-IN')}</span>
-                        </div>
-                    </div>
-
-                    <!-- Paid Days Adjuster + Earnings/Deductions Summary -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold text-slate-500 uppercase block">Paid Days</span>
-                            <div class="flex items-center space-x-2 mt-1">
-                                <button onclick="adjustPaidDays(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 flex items-center justify-center active:scale-90">-</button>
-                                <span class="text-xs font-black text-indigo-700 w-11 text-center">${c.days} / 30</span>
-                                <button onclick="adjustPaidDays(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 flex items-center justify-center active:scale-90">+</button>
-                            </div>
-                        </div>
-
-                        <div class="text-right text-[11px] space-y-0.5">
-                            <div class="text-slate-700">Gross: <strong>₹${c.grossSalary.toLocaleString('en-IN')}</strong></div>
-                            <div class="text-rose-600">Emp PF (12%): <strong>-₹${c.employeePF.toLocaleString('en-IN')}</strong></div>
-                            <div class="text-slate-500">ESIC (0.75%): <strong>-₹${c.esicDeduction.toLocaleString('en-IN')}</strong></div>
-                        </div>
-                    </div>
-
-                    <!-- Generate PDF Salary Slip Button -->
-                    <button onclick="openPayslipModal(${idx})" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 active:scale-95 transition">
-                        <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i>
-                        <span data-hi="PDF सैलरी स्लिप देखें / प्रिंट करें" data-en="View / Print PDF Salary Slip">PDF सैलरी स्लिप देखें / प्रिंट करें</span>
-                    </button>
-                </div>
-                `;
-            }).join('');
-
-            document.getElementById('payroll-total-gross').textContent = `₹${sumGross.toLocaleString('en-IN')}`;
-            document.getElementById('payroll-total-pf').textContent = `-₹${sumPF.toLocaleString('en-IN')}`;
-            document.getElementById('payroll-total-net').textContent = `₹${sumNet.toLocaleString('en-IN')}`;
-        }
-
-        // ================= STAFF SELF-SERVICE PORTAL LOGIC =================
-        function switchStaffPortalTab(tabId) {
-            document.querySelectorAll('.sp-tab-view').forEach(v => v.classList.add('hidden'));
-            document.getElementById(`sp-view-${tabId}`).classList.remove('hidden');
-
-            document.querySelectorAll('.sp-nav-btn').forEach(btn => {
-                btn.classList.remove('text-emerald-700', 'bg-emerald-50');
-                btn.classList.add('text-slate-500');
-            });
-            const activeBtn = document.getElementById(`sp-tab-${tabId}`);
-            activeBtn.classList.remove('text-slate-500');
-            activeBtn.classList.add('text-emerald-700', 'bg-emerald-50');
-
-            lucide.createIcons();
-        }
-
-        function applyStaffManualGPSPreset() {
-            const val = document.getElementById('sp-manual-gps-preset').value;
-            if (val === 'live') {
-                detectRealGPS(true);
-            } else {
-                const [lat, lng, label] = val.split(',');
-                currentGPSState.lat = lat;
-                currentGPSState.lng = lng;
-                currentGPSState.mode = `✓ Test Site: ${label}`;
-                showSnackbar(`Test GPS set: ${label}`);
-            }
-            document.getElementById('sp-gps-coords').textContent = `Lat: ${currentGPSState.lat}° N, Lng: ${currentGPSState.lng}° E`;
-            document.getElementById('sp-gps-mode').textContent = currentGPSState.mode;
-        }
-
-        function recordStaffSelfAttendance(actionType) {
-            if (!currentSession || currentSession.role !== 'staff') return;
-            const emp = staffList.find(s => s.id === currentSession.empId);
-            if (!emp) return;
-
-            const siteCode = document.getElementById('sp-site-code-input').value.trim() || 'ONENIS-POST-01';
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
-            attendanceRecords.unshift({
-                empId: emp.id,
-                empName: emp.name.split('(')[0].trim(),
-                role: emp.role,
-                action: actionType,
-                time: timeStr,
-                date: dateStr,
-                lat: currentGPSState.lat,
-                lng: currentGPSState.lng,
-                site: siteCode
-            });
-
-            if (actionType === 'CHECK-IN' && emp.paidDays < 30) {
-                emp.paidDays += 1;
-            }
-
-            localStorage.setItem('onenis_v3_staff', JSON.stringify(staffList));
-            localStorage.setItem('onenis_v3_logs', JSON.stringify(attendanceRecords));
-            renderStaffPortal();
-            showSnackbar(`${actionType} Recorded at ${timeStr} (${currentGPSState.lat}, ${currentGPSState.lng})`);
-        }
-
-        function openLoggedStaffPayslip() {
-            if (!currentSession || currentSession.role !== 'staff') return;
-            const idx = staffList.findIndex(s => s.id === currentSession.empId);
-            if (idx >= 0) openPayslipModal(idx);
-        }
-
-        function requestPasswordResetFromAdmin() {
-            if (!currentSession || currentSession.role !== 'staff') return;
-            const emp = staffList.find(s => s.id === currentSession.empId);
-            if (!emp) return;
-
-            emp.resetRequested = true;
-            localStorage.setItem('onenis_v3_staff', JSON.stringify(staffList));
-            showSnackbar(activeLang === 'hi'
-                ? 'पासवर्ड रीसेट अनुरोध एडमिन डैशबोर्ड पर भेज दिया गया है!'
-                : 'Password reset request sent to Admin dashboard!');
-        }
-
-        function renderStaffPortal() {
-            if (!currentSession || currentSession.role !== 'staff') return;
-            const emp = staffList.find(s => s.id === currentSession.empId);
-            if (!emp) return;
-
-            const cleanName = emp.name.split('(')[0].trim();
-            document.getElementById('sp-header-name').textContent = cleanName;
-            document.getElementById('sp-header-id').textContent = emp.loginId;
-            document.getElementById('sp-header-role').textContent = `${emp.role} • ${emp.id}`;
-
-            // Own Attendance Logs & Duty Status
-            const myLogs = attendanceRecords.filter(r => r.empId === emp.id);
-            const latestLog = myLogs[0];
-            const statusBadge = document.getElementById('sp-duty-status-badge');
-
-            if (latestLog && latestLog.action === 'CHECK-IN') {
-                statusBadge.className = 'mt-1 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
-                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Checked In (${latestLog.time})</span>`;
-            } else {
-                statusBadge.className = 'mt-1 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700';
-                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Off Duty</span>`;
-            }
-
-            document.getElementById('sp-paid-days-kpi').textContent = `${emp.paidDays} / 30`;
-            document.getElementById('sp-gps-coords').textContent = `Lat: ${currentGPSState.lat}° N, Lng: ${currentGPSState.lng}° E`;
-
-            const ownLogsEl = document.getElementById('sp-own-logs-list');
-            if (myLogs.length === 0) {
-                ownLogsEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No punch records yet for today.</p>`;
-            } else {
-                ownLogsEl.innerHTML = myLogs.map(log => `
-                    <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2.5 flex items-center justify-between">
-                        <div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-black ${log.action === 'CHECK-IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${log.action}</span>
-                            <div class="text-[10px] font-mono text-slate-500 mt-1">📍 ${log.lat}°N, ${log.lng}°E • ${log.site}</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xs font-extrabold text-slate-800">${log.time}</div>
-                            <div class="text-[10px] text-slate-400">${log.date}</div>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            // Salary & PF Tab Values
-            const calc = computePayroll(emp);
-            document.getElementById('sp-sal-net').textContent = `₹${calc.netSalary.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-days').textContent = `${calc.days} / 30 Days`;
-            document.getElementById('sp-sal-basic').textContent = `₹${calc.earnedBasic.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-hra').textContent = `₹${calc.earnedHra.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-gross').textContent = `₹${calc.grossSalary.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-pf').textContent = `-₹${calc.employeePF.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-esic').textContent = `-₹${calc.esicDeduction.toLocaleString('en-IN')}`;
-            document.getElementById('sp-sal-emp-pf').textContent = `+₹${calc.employerPF.toLocaleString('en-IN')}`;
-
-            // Profile Tab Values
-            document.getElementById('sp-prof-name').textContent = emp.name;
-            document.getElementById('sp-prof-role').textContent = emp.role;
-            document.getElementById('sp-prof-empid').textContent = emp.id;
-            document.getElementById('sp-prof-loginid').textContent = emp.loginId;
-            document.getElementById('sp-prof-uan').textContent = emp.uan;
-            document.getElementById('sp-prof-salary').textContent = `₹${emp.basic.toLocaleString('en-IN')} + ₹${emp.hra.toLocaleString('en-IN')}`;
-
-            lucide.createIcons();
-        }
-    </script>
+      );
+    }
+
+    function renderStaffPunches(staffId) {
+      const logs = getDB("qrpro_logs", []).filter(l => l.staffId === staffId).reverse();
+      document.getElementById("myPunchesList").innerHTML = logs.length
+        ? logs.map(l => `
+            <div class="p-2 bg-slate-50 rounded border flex justify-between">
+              <span>${l.date} • ${l.time}</span>
+              <span class="font-bold ${l.type === 'IN' ? 'text-emerald-600' : 'text-amber-600'}">${l.type}</span>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400">No punches yet.</p>`;
+    }
+
+    function logout() {
+      localStorage.removeItem("qrpro_session");
+      location.reload();
+    }
+  </script>
 </body>
 </html>
