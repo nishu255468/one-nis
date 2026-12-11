@@ -124,7 +124,6 @@
 
   <!-- ==================== 2. ADMIN DASHBOARD ==================== -->
   <section id="adminDashboard" class="hidden max-w-3xl mx-auto p-4 space-y-4">
-    <!-- Admin Navigation -->
     <div class="grid grid-cols-5 gap-1 bg-white p-1.5 rounded-xl shadow-sm border no-print text-center">
       <button onclick="showAdminTab('overview')" id="nav-overview" class="admin-tab py-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white">Home</button>
       <button onclick="showAdminTab('qr')" id="nav-qr" class="admin-tab py-2 text-[11px] font-bold rounded-lg text-slate-600">Site QR</button>
@@ -133,11 +132,11 @@
       <button onclick="showAdminTab('payroll')" id="nav-payroll" class="admin-tab py-2 text-[11px] font-bold rounded-lg text-slate-600">Payroll</button>
     </div>
 
-    <!-- TAB 1: OVERVIEW + MANUAL ATTENDANCE MARKING -->
+    <!-- TAB 1: OVERVIEW + MANUAL ATTENDANCE (PRESENT / ABSENT / WEEK OFF / HOLIDAY / LEAVE) -->
     <div id="tab-overview" class="space-y-4">
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-white p-3.5 rounded-xl border shadow-sm">
-          <p class="text-[11px] text-slate-500 font-semibold">Total Staff</p>
+          <p class="text-[11px] text-slate-500 font-semibold">Active Staff</p>
           <p id="kpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
         </div>
         <div class="bg-white p-3.5 rounded-xl border shadow-sm">
@@ -153,8 +152,8 @@
       <!-- ADMIN MANUAL ATTENDANCE BOX -->
       <div class="bg-white rounded-xl border-2 border-blue-100 shadow-sm p-4 space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="font-bold text-sm text-slate-900">Mark Manual Attendance (Admin Override)</h3>
-          <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded">Instant Payroll Sync</span>
+          <h3 class="font-bold text-sm text-slate-900">Manual Attendance (Admin Control)</h3>
+          <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded">Auto Payroll Sync</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <select id="manStaffId" class="px-2.5 py-2 border rounded-lg text-xs bg-white font-semibold">
@@ -162,21 +161,26 @@
           </select>
           <input type="date" id="manDate" class="px-2.5 py-2 border rounded-lg text-xs" />
           <input type="time" id="manTime" class="px-2.5 py-2 border rounded-lg text-xs" />
-          <select id="manType" class="px-2.5 py-2 border rounded-lg text-xs bg-white font-semibold">
-            <option value="IN">PUNCH IN (Present)</option>
-            <option value="OUT">PUNCH OUT</option>
+          <select id="manType" class="px-2.5 py-2 border rounded-lg text-xs bg-white font-bold text-blue-700">
+            <option value="IN">Present (Punch IN)</option>
+            <option value="OUT">Punch OUT</option>
+            <option value="ABSENT">Absent (Unpaid)</option>
+            <option value="WEEK_OFF">Week Off (Paid)</option>
+            <option value="HOLIDAY">Holiday (Paid)</option>
+            <option value="LEAVE">Paid Leave</option>
           </select>
         </div>
         <div class="flex gap-2">
-          <input type="text" id="manRemark" placeholder="Remark (e.g. Gate duty / Night shift / Phone battery dead)" class="flex-1 px-3 py-2 border rounded-lg text-xs" />
+          <input type="text" id="manRemark" placeholder="Remark (e.g. Sunday Week Off / Diwali Holiday / Casual Leave)" class="flex-1 px-3 py-2 border rounded-lg text-xs" />
           <button onclick="markManualAttendance()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap">
-            + Mark Attendance
+            + Mark Status
           </button>
         </div>
+        <p class="text-[10px] text-slate-500">* Present, Week Off, Holiday, and Paid Leave count towards Paid Days in Payroll. Absent is unpaid.</p>
       </div>
 
       <div class="bg-white rounded-xl border shadow-sm p-4">
-        <h3 class="font-bold text-sm mb-3">Live Attendance Logs (QR + GPS + Manual)</h3>
+        <h3 class="font-bold text-sm mb-3">Attendance Register Logs</h3>
         <div id="attendanceLogList" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
       </div>
     </div>
@@ -192,15 +196,25 @@
       </button>
     </div>
 
-    <!-- TAB 3: STAFF MANAGEMENT -->
+    <!-- TAB 3: STAFF MANAGEMENT (WITH FATHER NAME, DOB, BANK ACCOUNT NO, UAN NO) -->
     <div id="tab-staff" class="hidden space-y-4">
       <div class="bg-white rounded-xl border shadow-sm p-4 space-y-3">
-        <h3 class="font-bold text-sm">Add New Staff & Salary Structure</h3>
+        <h3 class="font-bold text-sm">Add New Staff (KYC, Bank, UAN & Salary)</h3>
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="stName" placeholder="Full Name *" class="px-3 py-2 border rounded-lg text-xs" />
-          <input type="text" id="stId" placeholder="Staff ID (EMP101) *" class="px-3 py-2 border rounded-lg text-xs uppercase" />
+          <input type="text" id="stName" placeholder="Employee Full Name *" class="px-3 py-2 border rounded-lg text-xs" />
+          <input type="text" id="stFather" placeholder="Father's Name *" class="px-3 py-2 border rounded-lg text-xs" />
+          <div>
+            <label class="text-[10px] text-slate-500 block ml-1">Date of Birth (DOB)</label>
+            <input type="date" id="stDob" class="w-full px-3 py-1.5 border rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500 block ml-1">Staff ID *</label>
+            <input type="text" id="stId" placeholder="e.g. EMP101" class="w-full px-3 py-1.5 border rounded-lg text-xs uppercase" />
+          </div>
           <input type="text" id="stRole" placeholder="Designation (e.g. Guard / SO)" class="px-3 py-2 border rounded-lg text-xs" />
           <input type="text" id="stPin" placeholder="Login PIN (4-digit) *" class="px-3 py-2 border rounded-lg text-xs" />
+          <input type="text" id="stBankAcc" placeholder="Bank Account Number" class="px-3 py-2 border rounded-lg text-xs" />
+          <input type="text" id="stUan" placeholder="PF UAN Number (12-digit)" class="px-3 py-2 border rounded-lg text-xs" />
           <input type="number" id="stBasic" placeholder="Monthly Basic (₹) *" class="px-3 py-2 border rounded-lg text-xs" />
           <input type="number" id="stHra" placeholder="Monthly HRA (₹)" class="px-3 py-2 border rounded-lg text-xs" />
           <input type="number" id="stOtherDed" placeholder="Other Deduction (₹)" class="px-3 py-2 border rounded-lg text-xs" />
@@ -212,7 +226,10 @@
       </div>
 
       <div class="bg-white rounded-xl border shadow-sm p-4">
-        <h3 class="font-bold text-sm mb-2">Registered Staff Directory</h3>
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-sm">Registered Staff Directory</h3>
+          <button onclick="openSettingsModal('staffMgmt')" class="text-[11px] text-blue-600 font-bold underline">Manage / Edit Staff in Settings</button>
+        </div>
         <div id="staffDirectoryList" class="divide-y text-xs"></div>
       </div>
     </div>
@@ -228,7 +245,7 @@
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
           <h3 class="font-bold text-sm">Monthly Payroll & Salary Slip Dispatch</h3>
-          <p class="text-[11px] text-slate-500">Send slip to instantly publish in Staff's portal</p>
+          <p class="text-[11px] text-slate-500">Uses your custom Salary Slip Template from Settings</p>
         </div>
         <div class="flex items-center gap-2">
           <input type="month" id="payrollMonth" onchange="refreshAdminData()" class="border rounded-lg px-2 py-1 text-xs font-semibold" />
@@ -243,7 +260,7 @@
           <thead>
             <tr class="bg-slate-100 border-b text-slate-700">
               <th class="p-2">Staff</th>
-              <th class="p-2">Days</th>
+              <th class="p-2">Paid Days</th>
               <th class="p-2">Basic</th>
               <th class="p-2">HRA</th>
               <th class="p-2">PF Ded</th>
@@ -274,7 +291,7 @@
         <div>
           <p class="text-[11px] text-blue-200 uppercase font-semibold">Total Accumulated PF</p>
           <p id="staffTotalPfDisplay" class="text-2xl font-extrabold mt-0.5">₹0</p>
-          <p class="text-[10px] text-slate-300 mt-0.5">Employee (12%) + Employer (12%)</p>
+          <p class="text-[10px] text-slate-300 mt-0.5">UAN: <span id="staffUanSummary">N/A</span></p>
         </div>
         <div class="text-right">
           <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] px-2 py-1 rounded-full font-bold">
@@ -316,9 +333,11 @@
             <h3 id="idCardName" class="font-extrabold text-base text-slate-900">Employee Name</h3>
             <p id="idCardRole" class="text-xs font-semibold text-blue-600">Staff Member</p>
           </div>
-          <div class="bg-slate-50 rounded-xl p-2.5 text-left text-xs space-y-1 border">
+          <div class="bg-slate-50 rounded-xl p-2.5 text-left text-[11px] space-y-1 border">
             <div class="flex justify-between"><span class="text-slate-500">Employee ID:</span><strong id="idCardEmpId">EMP101</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong class="text-emerald-600">Active Verified</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Father's Name:</span><strong id="idCardFather">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">DOB:</span><strong id="idCardDob">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">UAN No:</span><strong id="idCardUan">-</strong></div>
             <div class="flex justify-between"><span class="text-slate-500">Total PF:</span><strong id="idCardPf">₹0</strong></div>
           </div>
           <div id="staffPersonalQr" class="flex justify-center pt-1"></div>
@@ -338,7 +357,7 @@
     <div id="stab-history" class="hidden bg-white rounded-xl border shadow-sm p-4 space-y-3">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-sm">Last 3 Months Attendance</h3>
-        <span id="threeMonthCount" class="bg-blue-100 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded-full">0 Days</span>
+        <span id="threeMonthCount" class="bg-blue-100 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded-full">0 Paid Days</span>
       </div>
       <div id="threeMonthList" class="space-y-2 text-xs max-h-96 overflow-y-auto"></div>
     </div>
@@ -384,15 +403,23 @@
     </div>
   </section>
 
-  <!-- ==================== 4. ADMIN CORNER SETTINGS MODAL ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+  <!-- ==================== 4. ADMIN CORNER SETTINGS MODAL (GENERAL + STAFF EDIT/DEACTIVATE/DELETE + SLIP TEMPLATE) ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center border-b pb-2.5">
-        <h3 class="font-bold text-base text-slate-900">Application Settings</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-500 font-bold text-lg px-2">&times;</button>
+        <h3 class="font-bold text-base text-slate-900">Admin Application Settings</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-500 font-bold text-xl px-2">&times;</button>
       </div>
 
-      <div class="space-y-3 text-xs">
+      <!-- Settings Sub-Tabs -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-center text-xs">
+        <button onclick="switchSettingsTab('general')" id="stab-btn-general" class="py-1.5 font-bold rounded-lg bg-white text-blue-600 shadow-sm">General</button>
+        <button onclick="switchSettingsTab('staffMgmt')" id="stab-btn-staffMgmt" class="py-1.5 font-bold rounded-lg text-slate-600">Staff Manage</button>
+        <button onclick="switchSettingsTab('slipTpl')" id="stab-btn-slipTpl" class="py-1.5 font-bold rounded-lg text-slate-600">Slip Template</button>
+      </div>
+
+      <!-- SETTINGS SUB-TAB 1: GENERAL -->
+      <div id="set-pane-general" class="space-y-3 text-xs">
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Company / Organization Name</label>
           <input type="text" id="setCompanyName" class="w-full px-3 py-2 border rounded-lg" />
@@ -417,7 +444,7 @@
         </div>
 
         <button onclick="saveAppSettings()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl">
-          Save Application Settings
+          Save General Settings
         </button>
 
         <hr />
@@ -430,13 +457,78 @@
           </button>
         </div>
       </div>
+
+      <!-- SETTINGS SUB-TAB 2: STAFF EDIT / DEACTIVATE / DELETE -->
+      <div id="set-pane-staffMgmt" class="hidden space-y-3 text-xs">
+        <p class="text-slate-500">Edit staff profile, deactivate login access temporarily, or permanently delete a record.</p>
+
+        <!-- Edit Form (Appears when Edit clicked) -->
+        <div id="editStaffFormBox" class="hidden bg-blue-50 p-3 rounded-xl border border-blue-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-blue-900">Edit Staff: <span id="editStaffIdLabel"></span></h4>
+            <button onclick="cancelStaffEdit()" class="text-xs text-slate-600 underline">Cancel</button>
+          </div>
+          <input type="hidden" id="editStId" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="editStName" placeholder="Full Name" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="text" id="editStFather" placeholder="Father's Name" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="date" id="editStDob" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="text" id="editStRole" placeholder="Designation" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="text" id="editStPin" placeholder="Login PIN" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="text" id="editStBankAcc" placeholder="Bank Account No" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="text" id="editStUan" placeholder="UAN Number" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="number" id="editStBasic" placeholder="Basic Salary (₹)" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="number" id="editStHra" placeholder="HRA (₹)" class="px-2.5 py-1.5 border rounded bg-white" />
+            <input type="number" id="editStOtherDed" placeholder="Other Deduction (₹)" class="px-2.5 py-1.5 border rounded bg-white" />
+          </div>
+          <button onclick="saveEditedStaff()" class="w-full bg-blue-600 text-white font-bold py-2 rounded-lg">
+            Update Staff Details
+          </button>
+        </div>
+
+        <div id="settingsStaffList" class="divide-y border rounded-xl overflow-hidden"></div>
+      </div>
+
+      <!-- SETTINGS SUB-TAB 3: SALARY SLIP TEMPLATE EDITOR -->
+      <div id="set-pane-slipTpl" class="hidden space-y-3 text-xs">
+        <p class="text-slate-500">Customize how your company's Salary Slip looks when sent to Staff and printed.</p>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Slip Header Title</label>
+          <input type="text" id="tplHeaderTitle" placeholder="e.g. OFFICIAL SALARY SLIP / PAY ADVICE" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Company Address / Sub-header</label>
+          <input type="text" id="tplCompanyAddress" placeholder="e.g. Registered Office, Haryana, India" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Accent Theme Color</label>
+          <select id="tplThemeColor" class="w-full px-3 py-2 border rounded-lg bg-white">
+            <option value="blue">Corporate Blue</option>
+            <option value="slate">Classic Dark Slate</option>
+            <option value="emerald">Emerald Green</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border">
+          <label class="flex items-center gap-2"><input type="checkbox" id="tplShowFather" class="accent-blue-600" /> Show Father's Name</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="tplShowBank" class="accent-blue-600" /> Show Bank A/C No</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="tplShowUan" class="accent-blue-600" /> Show UAN Number</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="tplShowDob" class="accent-blue-600" /> Show Date of Birth</label>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Footer Note / Authorized Signatory Text</label>
+          <input type="text" id="tplFooterNote" placeholder="e.g. Computer generated payslip. Authorized Signatory - One NIS" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <button onclick="saveSlipTemplate()" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">
+          Save Salary Slip Template
+        </button>
+      </div>
     </div>
   </div>
 
   <div id="printableArea" class="hidden"></div>
 
   <script>
-    // ==================== UPDATED LIVE EMAILJS CREDENTIALS ====================
+    // ==================== PERMANENT LIVE EMAILJS CREDENTIALS ====================
     const EJS_PUBLIC_KEY = "nXRHPgcjeUAFYcJ1g";
     const EJS_SERVICE_ID = "service_5wcjp5r";
     const EJS_TEMPLATE_ID = "template_v7x46sl";
@@ -456,6 +548,17 @@
       pfRate: 12,
       esicRate: 0.75,
       gpsStrict: true
+    });
+
+    const getSlipTemplate = () => getDB("qrpro_slip_tpl", {
+      headerTitle: "MONTHLY SALARY SLIP",
+      companyAddress: "Authorized Workforce & Security Services",
+      themeColor: "blue",
+      showFather: true,
+      showBank: true,
+      showUan: true,
+      showDob: false,
+      footerNote: "This is a computer-generated salary slip and does not require a physical signature."
     });
 
     if ("serviceWorker" in navigator) {
@@ -480,7 +583,7 @@
       }
     });
 
-    // ==================== AUTH & UPDATED 5-DIGIT EMAIL OTP ====================
+    // ==================== AUTH & 5-DIGIT EMAIL OTP ====================
     function switchAuthRole(role) {
       document.getElementById("authMsg").textContent = "";
       document.getElementById("adminAuthBox").classList.toggle("hidden", role !== "admin");
@@ -654,6 +757,15 @@
       refreshAdminData();
     }
 
+    const STATUS_LABELS = {
+      IN: { text: "PRESENT (IN)", badge: "bg-emerald-100 text-emerald-700", paid: true },
+      OUT: { text: "PUNCH OUT", badge: "bg-slate-200 text-slate-700", paid: false },
+      ABSENT: { text: "ABSENT", badge: "bg-red-100 text-red-700", paid: false },
+      WEEK_OFF: { text: "WEEK OFF", badge: "bg-blue-100 text-blue-700", paid: true },
+      HOLIDAY: { text: "HOLIDAY", badge: "bg-purple-100 text-purple-700", paid: true },
+      LEAVE: { text: "PAID LEAVE", badge: "bg-amber-100 text-amber-800", paid: true }
+    };
+
     function markManualAttendance() {
       const staffId = document.getElementById("manStaffId").value;
       const isoDate = document.getElementById("manDate").value;
@@ -662,13 +774,18 @@
       const remark = document.getElementById("manRemark").value.trim() || "Marked by Admin";
 
       if (!staffId) return alert("Please select a Staff member first.");
-      if (!isoDate || !timeVal) return alert("Please select Date and Time.");
+      if (!isoDate) return alert("Please select Date.");
 
       const staffObj = getDB("qrpro_staff", []).find(s => s.id === staffId);
       if (!staffObj) return alert("Staff record not found.");
 
       const formattedDate = new Date(isoDate + "T00:00:00").toLocaleDateString("en-IN");
-      const logs = getDB("qrpro_logs", []);
+      let logs = getDB("qrpro_logs", []);
+
+      // Remove existing non-OUT status on the same date to avoid double counting
+      if (type !== "OUT") {
+        logs = logs.filter(l => !(l.staffId === staffId && l.isoDate === isoDate && l.type !== "OUT"));
+      }
 
       logs.push({
         logId: "LOG-" + Date.now(),
@@ -676,16 +793,16 @@
         staffName: staffObj.name,
         type,
         qr: "MANUAL-ADMIN",
-        gps: `Manual (${remark})`,
+        gps: `Admin (${remark})`,
         isoDate,
         date: formattedDate,
-        time: timeVal
+        time: timeVal || "--:--"
       });
 
       setDB("qrpro_logs", logs);
       document.getElementById("manRemark").value = "";
       refreshAdminData();
-      alert(`Manual ${type} attendance marked for ${staffObj.name} (${formattedDate})!`);
+      alert(`${STATUS_LABELS[type].text} marked for ${staffObj.name} on ${formattedDate}!`);
     }
 
     function deleteLog(logIdxFromEnd) {
@@ -700,35 +817,56 @@
 
     function addStaff() {
       const name = document.getElementById("stName").value.trim();
+      const fatherName = document.getElementById("stFather").value.trim();
+      const dob = document.getElementById("stDob").value;
       const id = document.getElementById("stId").value.trim().toUpperCase();
       const role = document.getElementById("stRole").value.trim() || "Staff";
       const pin = document.getElementById("stPin").value.trim();
+      const bankAcc = document.getElementById("stBankAcc").value.trim();
+      const uan = document.getElementById("stUan").value.trim();
       const basic = Number(document.getElementById("stBasic").value || 0);
       const hra = Number(document.getElementById("stHra").value || 0);
       const otherDed = Number(document.getElementById("stOtherDed").value || 0);
       const prevPf = Number(document.getElementById("stPrevPf").value || 0);
 
-      if (!name || !id || !pin || !basic) return alert("Fill Name, Staff ID, PIN, and Monthly Basic.");
+      if (!name || !fatherName || !id || !pin || !basic) {
+        return alert("Please fill Employee Name, Father's Name, Staff ID, PIN, and Monthly Basic.");
+      }
       const staff = getDB("qrpro_staff", []);
       if (staff.some(s => s.id === id)) return alert("Staff ID already exists.");
 
-      staff.push({ id, name, role, pin, basic, hra, otherDed, prevPf });
+      staff.push({
+        id,
+        name,
+        fatherName,
+        dob,
+        role,
+        pin,
+        bankAcc,
+        uan,
+        basic,
+        hra,
+        otherDed,
+        prevPf,
+        active: true
+      });
       setDB("qrpro_staff", staff);
 
-      ["stName", "stId", "stRole", "stPin", "stBasic", "stHra", "stOtherDed", "stPrevPf"].forEach(f => (document.getElementById(f).value = ""));
+      ["stName", "stFather", "stDob", "stId", "stRole", "stPin", "stBankAcc", "stUan", "stBasic", "stHra", "stOtherDed", "stPrevPf"]
+        .forEach(f => (document.getElementById(f).value = ""));
       refreshAdminData();
+      alert(`${name} (${id}) added successfully!`);
     }
 
-    function removeStaff(id) {
-      setDB("qrpro_staff", getDB("qrpro_staff", []).filter(s => s.id !== id));
-      refreshAdminData();
+    function isPaidStatus(type) {
+      return ["IN", "WEEK_OFF", "HOLIDAY", "LEAVE"].includes(type);
     }
 
     function calculateStaffPayroll(s, monthStr) {
       const cfg = getSettings();
       const logs = getDB("qrpro_logs", []);
       const days = new Set(
-        logs.filter(l => l.staffId === s.id && l.type === "IN" && l.isoDate && l.isoDate.startsWith(monthStr)).map(l => l.isoDate)
+        logs.filter(l => l.staffId === s.id && isPaidStatus(l.type) && l.isoDate && l.isoDate.startsWith(monthStr)).map(l => l.isoDate)
       ).size;
 
       const earnedBasic = Math.round((s.basic / cfg.workDays) * days);
@@ -744,55 +882,71 @@
 
     function refreshAdminData() {
       const staff = getDB("qrpro_staff", []);
+      const activeStaff = staff.filter(s => s.active !== false);
       const logs = getDB("qrpro_logs", []);
       const leaves = getDB("qrpro_leaves", []);
       const sentSlips = getDB("qrpro_sent_slips", []);
       const todayIso = new Date().toISOString().slice(0, 10);
       const selectedMonth = document.getElementById("payrollMonth").value;
 
-      // Populate Manual Attendance Staff Dropdown
+      // Populate Manual Attendance Staff Dropdown (Active Staff)
       const manSelect = document.getElementById("manStaffId");
       const currentVal = manSelect.value;
-      manSelect.innerHTML = `<option value="">Select Staff...</option>` + staff.map(s =>
+      manSelect.innerHTML = `<option value="">Select Staff...</option>` + activeStaff.map(s =>
         `<option value="${s.id}">${s.name} (${s.id})</option>`
       ).join("");
-      if (staff.some(s => s.id === currentVal)) manSelect.value = currentVal;
+      if (activeStaff.some(s => s.id === currentVal)) manSelect.value = currentVal;
 
       const todayPresent = new Set(logs.filter(l => l.isoDate === todayIso && l.type === "IN").map(l => l.staffId)).size;
       const pendingLeaves = leaves.filter(lv => lv.status === "Pending").length;
 
-      document.getElementById("kpiTotal").textContent = staff.length;
+      document.getElementById("kpiTotal").textContent = activeStaff.length;
       document.getElementById("kpiPresent").textContent = todayPresent;
       document.getElementById("kpiLeaves").textContent = pendingLeaves;
 
       // Logs
       document.getElementById("attendanceLogList").innerHTML = logs.length
-        ? logs.slice().reverse().map((l, idx) => `
-            <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center gap-2">
-              <div>
-                <p class="font-bold text-slate-800">${l.staffName} (${l.staffId})</p>
-                <p class="text-[11px] text-slate-500">${l.date} • ${l.time} • ${l.gps}</p>
+        ? logs.slice().reverse().map((l, idx) => {
+            const st = STATUS_LABELS[l.type] || { text: l.type, badge: "bg-slate-100 text-slate-700" };
+            return `
+              <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center gap-2">
+                <div>
+                  <p class="font-bold text-slate-800">${l.staffName} (${l.staffId})</p>
+                  <p class="text-[11px] text-slate-500">${l.date} • ${l.time} • ${l.gps}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded font-bold text-[10px] ${st.badge}">
+                    ${st.text}
+                  </span>
+                  <button onclick="deleteLog(${idx})" class="text-red-500 hover:text-red-700 font-bold text-sm px-1" title="Delete Entry">&times;</button>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded font-bold text-[11px] ${l.type === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                  ${l.type}
-                </span>
-                <button onclick="deleteLog(${idx})" class="text-red-500 hover:text-red-700 font-bold text-xs px-1" title="Delete Entry">&times;</button>
-              </div>
-            </div>
-          `).join("")
-        : `<p class="text-slate-400">No attendance punches recorded yet.</p>`;
+            `;
+          }).join("")
+        : `<p class="text-slate-400">No attendance entries recorded yet.</p>`;
 
       // Staff Directory
-      document.getElementById("staffDirectoryList").innerHTML = staff.map(s => `
-        <div class="py-2.5 flex justify-between items-center">
-          <div>
-            <p class="font-bold">${s.name} <span class="text-blue-600">(${s.id})</span> • <span class="text-slate-500">${s.role}</span></p>
-            <p class="text-[11px] text-slate-500">PIN: ${s.pin} | Basic: ₹${s.basic} | HRA: ₹${s.hra || 0} | Other Ded: ₹${s.otherDed || 0}</p>
-          </div>
-          <button onclick="removeStaff('${s.id}')" class="text-red-600 font-semibold">Delete</button>
-        </div>
-      `).join("");
+      document.getElementById("staffDirectoryList").innerHTML = staff.length
+        ? staff.map(s => {
+            const isActive = s.active !== false;
+            return `
+              <div class="py-2.5 flex justify-between items-start gap-2 ${isActive ? '' : 'opacity-60'}">
+                <div>
+                  <p class="font-bold">
+                    ${s.name} <span class="text-blue-600">(${s.id})</span>
+                    <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                      ${isActive ? 'Active' : 'Deactivated'}
+                    </span>
+                  </p>
+                  <p class="text-[11px] text-slate-600">S/o: ${s.fatherName || '-'} | DOB: ${s.dob || '-'} | Role: ${s.role}</p>
+                  <p class="text-[11px] text-slate-500">A/C: ${s.bankAcc || 'N/A'} | UAN: ${s.uan || 'N/A'} | PIN: ${s.pin}</p>
+                  <p class="text-[11px] text-slate-500">Basic: ₹${s.basic} | HRA: ₹${s.hra || 0} | Other Ded: ₹${s.otherDed || 0}</p>
+                </div>
+                <button onclick="openEditStaffFromSettings('${s.id}')" class="text-blue-600 font-semibold underline shrink-0">Edit</button>
+              </div>
+            `;
+          }).join("")
+        : `<p class="text-slate-400 py-2">No staff added yet.</p>`;
 
       // Leaves
       document.getElementById("adminLeaveList").innerHTML = leaves.length
@@ -817,14 +971,14 @@
           `).join("")
         : `<p class="text-slate-400">No leave requests submitted yet.</p>`;
 
-      // Payroll Table
-      document.getElementById("payrollTableBody").innerHTML = staff.map(s => {
+      // Payroll Table (Active Staff)
+      document.getElementById("payrollTableBody").innerHTML = activeStaff.map(s => {
         const p = calculateStaffPayroll(s, selectedMonth);
         const alreadySent = sentSlips.some(sl => sl.staffId === s.id && sl.month === selectedMonth);
         return `
           <tr>
             <td class="p-2 font-semibold">${s.name}<br><span class="text-[10px] text-slate-400">${s.id}</span></td>
-            <td class="p-2">${p.days}</td>
+            <td class="p-2 font-bold text-blue-700">${p.days}</td>
             <td class="p-2">₹${p.earnedBasic}</td>
             <td class="p-2 text-emerald-700">₹${p.earnedHra}</td>
             <td class="p-2 text-red-600">-₹${p.pfDed}</td>
@@ -834,7 +988,7 @@
               <button onclick="sendSingleSlip('${s.id}')" class="px-2.5 py-1 rounded font-bold text-[10px] ${
                 alreadySent ? 'bg-slate-200 text-slate-700' : 'bg-blue-600 text-white'
               }">
-                ${alreadySent ? 'Resend Slip' : 'Send Slip'}
+                ${alreadySent ? 'Resend' : 'Send Slip'}
               </button>
             </td>
           </tr>
@@ -842,49 +996,48 @@
       }).join("");
     }
 
-    function sendSingleSlip(staffId) {
-      const staff = getDB("qrpro_staff", []).find(s => s.id === staffId);
-      if (!staff) return;
-      const month = document.getElementById("payrollMonth").value;
+    function buildSlipPayload(staff, month) {
       const p = calculateStaffPayroll(staff, month);
       const cfg = getSettings();
-
-      let slips = getDB("qrpro_sent_slips", []).filter(sl => !(sl.staffId === staffId && sl.month === month));
-      slips.push({
-        slipId: "SLP-" + Date.now(),
+      const tpl = getSlipTemplate();
+      return {
+        slipId: "SLP-" + Date.now() + Math.floor(Math.random() * 100),
         staffId: staff.id,
         staffName: staff.name,
+        fatherName: staff.fatherName || "-",
+        dob: staff.dob || "-",
+        bankAcc: staff.bankAcc || "N/A",
+        uan: staff.uan || "N/A",
         role: staff.role,
         company: cfg.companyName,
         month,
         sentAt: new Date().toLocaleString("en-IN"),
+        tplSnapshot: tpl,
         ...p
-      });
+      };
+    }
+
+    function sendSingleSlip(staffId) {
+      const staff = getDB("qrpro_staff", []).find(s => s.id === staffId);
+      if (!staff) return;
+      const month = document.getElementById("payrollMonth").value;
+      let slips = getDB("qrpro_sent_slips", []).filter(sl => !(sl.staffId === staffId && sl.month === month));
+      slips.push(buildSlipPayload(staff, month));
       setDB("qrpro_sent_slips", slips);
       refreshAdminData();
       alert(`Salary slip for ${month} sent to ${staff.name}!`);
     }
 
     function sendAllSlips() {
-      const staff = getDB("qrpro_staff", []);
-      if (!staff.length) return alert("No staff available.");
-      staff.forEach(s => {
-        const month = document.getElementById("payrollMonth").value;
-        const p = calculateStaffPayroll(s, month);
-        const cfg = getSettings();
-        let slips = getDB("qrpro_sent_slips", []).filter(sl => !(sl.staffId === s.id && sl.month === month));
-        slips.push({
-          slipId: "SLP-" + Date.now() + Math.floor(Math.random() * 100),
-          staffId: s.id,
-          staffName: s.name,
-          role: s.role,
-          company: cfg.companyName,
-          month,
-          sentAt: new Date().toLocaleString("en-IN"),
-          ...p
-        });
-        setDB("qrpro_sent_slips", slips);
+      const activeStaff = getDB("qrpro_staff", []).filter(s => s.active !== false);
+      if (!activeStaff.length) return alert("No active staff available.");
+      const month = document.getElementById("payrollMonth").value;
+      let slips = getDB("qrpro_sent_slips", []);
+      activeStaff.forEach(s => {
+        slips = slips.filter(sl => !(sl.staffId === s.id && sl.month === month));
+        slips.push(buildSlipPayload(s, month));
       });
+      setDB("qrpro_sent_slips", slips);
       refreshAdminData();
       alert("All salary slips have been published to Staff Portals!");
     }
@@ -895,19 +1048,158 @@
       refreshAdminData();
     }
 
-    // ==================== CORNER SETTINGS MODAL ====================
-    function openSettingsModal() {
+    // ==================== CORNER SETTINGS MODAL (GENERAL + STAFF MGMT + SLIP TEMPLATE) ====================
+    function openSettingsModal(defaultTab = "general") {
       const cfg = getSettings();
       document.getElementById("setCompanyName").value = cfg.companyName;
       document.getElementById("setWorkDays").value = cfg.workDays;
       document.getElementById("setPfRate").value = cfg.pfRate;
       document.getElementById("setEsicRate").value = cfg.esicRate;
       document.getElementById("setGpsStrict").checked = cfg.gpsStrict;
+
+      const tpl = getSlipTemplate();
+      document.getElementById("tplHeaderTitle").value = tpl.headerTitle;
+      document.getElementById("tplCompanyAddress").value = tpl.companyAddress;
+      document.getElementById("tplThemeColor").value = tpl.themeColor;
+      document.getElementById("tplShowFather").checked = tpl.showFather;
+      document.getElementById("tplShowBank").checked = tpl.showBank;
+      document.getElementById("tplShowUan").checked = tpl.showUan;
+      document.getElementById("tplShowDob").checked = tpl.showDob;
+      document.getElementById("tplFooterNote").value = tpl.footerNote;
+
+      renderSettingsStaffList();
+      switchSettingsTab(defaultTab);
       document.getElementById("settingsModal").classList.remove("hidden");
     }
 
+    function openEditStaffFromSettings(staffId) {
+      openSettingsModal("staffMgmt");
+      startEditStaff(staffId);
+    }
+
     function closeSettingsModal() {
+      cancelStaffEdit();
       document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    function switchSettingsTab(tab) {
+      ["general", "staffMgmt", "slipTpl"].forEach(t => {
+        document.getElementById("set-pane-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("stab-btn-" + t).className = t === tab
+          ? "py-1.5 font-bold rounded-lg bg-white text-blue-600 shadow-sm"
+          : "py-1.5 font-bold rounded-lg text-slate-600";
+      });
+    }
+
+    function renderSettingsStaffList() {
+      const staff = getDB("qrpro_staff", []);
+      document.getElementById("settingsStaffList").innerHTML = staff.length
+        ? staff.map(s => {
+            const isActive = s.active !== false;
+            return `
+              <div class="p-2.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-slate-800">
+                    ${s.name} (${s.id})
+                    <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                      ${isActive ? 'Active' : 'Deactivated'}
+                    </span>
+                  </p>
+                  <p class="text-[10px] text-slate-500">S/o ${s.fatherName || '-'} • Basic ₹${s.basic} • UAN: ${s.uan || 'N/A'}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="startEditStaff('${s.id}')" class="bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded text-[11px]">
+                    Edit
+                  </button>
+                  <button onclick="toggleStaffActive('${s.id}')" class="${isActive ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'} font-bold px-2 py-1 rounded text-[11px]">
+                    ${isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                  <button onclick="deleteStaffPermanent('${s.id}')" class="bg-red-100 text-red-700 font-bold px-2 py-1 rounded text-[11px]">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="p-3 text-slate-400">No staff registered yet.</p>`;
+    }
+
+    function startEditStaff(staffId) {
+      const s = getDB("qrpro_staff", []).find(x => x.id === staffId);
+      if (!s) return;
+      document.getElementById("editStaffFormBox").classList.remove("hidden");
+      document.getElementById("editStaffIdLabel").textContent = s.id;
+      document.getElementById("editStId").value = s.id;
+      document.getElementById("editStName").value = s.name;
+      document.getElementById("editStFather").value = s.fatherName || "";
+      document.getElementById("editStDob").value = s.dob || "";
+      document.getElementById("editStRole").value = s.role || "";
+      document.getElementById("editStPin").value = s.pin || "";
+      document.getElementById("editStBankAcc").value = s.bankAcc || "";
+      document.getElementById("editStUan").value = s.uan || "";
+      document.getElementById("editStBasic").value = s.basic || 0;
+      document.getElementById("editStHra").value = s.hra || 0;
+      document.getElementById("editStOtherDed").value = s.otherDed || 0;
+    }
+
+    function cancelStaffEdit() {
+      document.getElementById("editStaffFormBox").classList.add("hidden");
+    }
+
+    function saveEditedStaff() {
+      const id = document.getElementById("editStId").value;
+      const staff = getDB("qrpro_staff", []).map(s => {
+        if (s.id !== id) return s;
+        return {
+          ...s,
+          name: document.getElementById("editStName").value.trim() || s.name,
+          fatherName: document.getElementById("editStFather").value.trim(),
+          dob: document.getElementById("editStDob").value,
+          role: document.getElementById("editStRole").value.trim() || "Staff",
+          pin: document.getElementById("editStPin").value.trim() || s.pin,
+          bankAcc: document.getElementById("editStBankAcc").value.trim(),
+          uan: document.getElementById("editStUan").value.trim(),
+          basic: Number(document.getElementById("editStBasic").value || 0),
+          hra: Number(document.getElementById("editStHra").value || 0),
+          otherDed: Number(document.getElementById("editStOtherDed").value || 0)
+        };
+      });
+      setDB("qrpro_staff", staff);
+      cancelStaffEdit();
+      renderSettingsStaffList();
+      refreshAdminData();
+      alert("Staff profile updated!");
+    }
+
+    function toggleStaffActive(staffId) {
+      const staff = getDB("qrpro_staff", []).map(s =>
+        s.id === staffId ? { ...s, active: s.active === false ? true : false } : s
+      );
+      setDB("qrpro_staff", staff);
+      renderSettingsStaffList();
+      refreshAdminData();
+    }
+
+    function deleteStaffPermanent(staffId) {
+      if (!confirm(`Permanently delete staff ${staffId}? This action cannot be undone.`)) return;
+      setDB("qrpro_staff", getDB("qrpro_staff", []).filter(s => s.id !== staffId));
+      renderSettingsStaffList();
+      refreshAdminData();
+    }
+
+    function saveSlipTemplate() {
+      const tpl = {
+        headerTitle: document.getElementById("tplHeaderTitle").value.trim() || "MONTHLY SALARY SLIP",
+        companyAddress: document.getElementById("tplCompanyAddress").value.trim(),
+        themeColor: document.getElementById("tplThemeColor").value,
+        showFather: document.getElementById("tplShowFather").checked,
+        showBank: document.getElementById("tplShowBank").checked,
+        showUan: document.getElementById("tplShowUan").checked,
+        showDob: document.getElementById("tplShowDob").checked,
+        footerNote: document.getElementById("tplFooterNote").value.trim()
+      };
+      setDB("qrpro_slip_tpl", tpl);
+      alert("Salary Slip Template saved! New slips sent to staff will use this design.");
     }
 
     function saveAppSettings() {
@@ -922,12 +1214,13 @@
       document.getElementById("headerSub").textContent = `${cfg.companyName} • Live QR, GPS & Payroll`;
       closeSettingsModal();
       refreshAdminData();
-      alert("Application Settings Updated!");
+      alert("General Settings Updated!");
     }
 
     function exportBackupJSON() {
       const data = {
         settings: getSettings(),
+        slipTemplate: getSlipTemplate(),
         staff: getDB("qrpro_staff", []),
         logs: getDB("qrpro_logs", []),
         leaves: getDB("qrpro_leaves", []),
@@ -941,7 +1234,7 @@
     }
 
     function resetAllLogs() {
-      if (confirm("Are you sure you want to delete all attendance punch logs?")) {
+      if (confirm("Are you sure you want to delete all attendance logs?")) {
         setDB("qrpro_logs", []);
         refreshAdminData();
         closeSettingsModal();
@@ -955,6 +1248,10 @@
       const staff = getDB("qrpro_staff", []).find(s => s.id === id && s.pin === pin);
 
       if (!staff) return (document.getElementById("authMsg").textContent = "Invalid Staff ID or PIN.");
+      if (staff.active === false) {
+        return (document.getElementById("authMsg").textContent = "Your account has been deactivated by Admin.");
+      }
+
       const session = { role: "staff", ...staff };
       setDB("qrpro_session", session);
       openStaffPanel(session);
@@ -982,6 +1279,11 @@
       const session = getDB("qrpro_session", null);
       if (!session) return;
       const staffObj = getDB("qrpro_staff", []).find(s => s.id === session.id) || session;
+      if (staffObj.active === false) {
+        logout();
+        return;
+      }
+
       const cfg = getSettings();
       const slips = getDB("qrpro_sent_slips", []).filter(sl => sl.staffId === staffObj.id);
       const logs = getDB("qrpro_logs", []).filter(l => l.staffId === staffObj.id);
@@ -990,38 +1292,48 @@
       const slipsPfTotal = slips.reduce((sum, sl) => sum + (sl.pfDed * 2), 0);
       const totalPf = Number(staffObj.prevPf || 0) + slipsPfTotal;
       document.getElementById("staffTotalPfDisplay").textContent = `₹${totalPf.toLocaleString("en-IN")}`;
+      document.getElementById("staffUanSummary").textContent = staffObj.uan || "Not Linked";
 
+      // Digital ID Card
       document.getElementById("idCardCompany").textContent = cfg.companyName;
       document.getElementById("idCardInitial").textContent = staffObj.name.charAt(0).toUpperCase();
       document.getElementById("idCardName").textContent = staffObj.name;
       document.getElementById("idCardRole").textContent = staffObj.role || "Verified Staff";
       document.getElementById("idCardEmpId").textContent = staffObj.id;
+      document.getElementById("idCardFather").textContent = staffObj.fatherName || "-";
+      document.getElementById("idCardDob").textContent = staffObj.dob || "-";
+      document.getElementById("idCardUan").textContent = staffObj.uan || "N/A";
       document.getElementById("idCardPf").textContent = `₹${totalPf.toLocaleString("en-IN")}`;
 
       const qrContainer = document.getElementById("staffPersonalQr");
       qrContainer.innerHTML = "";
-      new QRCode(qrContainer, { text: `EMP:${staffObj.id}|${staffObj.name}`, width: 95, height: 95 });
+      new QRCode(qrContainer, { text: `EMP:${staffObj.id}|${staffObj.name}|UAN:${staffObj.uan || ''}`, width: 90, height: 90 });
 
+      // 3-Month Attendance History
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - 90);
       const threeMonthLogs = logs.filter(l => new Date(l.isoDate || l.date) >= cutoff).reverse();
-      const uniqueDays = new Set(threeMonthLogs.filter(l => l.type === "IN").map(l => l.isoDate || l.date)).size;
-      document.getElementById("threeMonthCount").textContent = `${uniqueDays} Days Present`;
+      const paidDays = new Set(threeMonthLogs.filter(l => isPaidStatus(l.type)).map(l => l.isoDate || l.date)).size;
+      document.getElementById("threeMonthCount").textContent = `${paidDays} Paid Days`;
 
       document.getElementById("threeMonthList").innerHTML = threeMonthLogs.length
-        ? threeMonthLogs.map(l => `
-            <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
-              <div>
-                <p class="font-bold text-slate-800">${l.date} • ${l.time}</p>
-                <p class="text-[10px] text-slate-500">${l.gps}</p>
+        ? threeMonthLogs.map(l => {
+            const st = STATUS_LABELS[l.type] || { text: l.type, badge: "bg-slate-100 text-slate-700" };
+            return `
+              <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
+                <div>
+                  <p class="font-bold text-slate-800">${l.date} • ${l.time}</p>
+                  <p class="text-[10px] text-slate-500">${l.gps}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded font-bold text-[10px] ${st.badge}">
+                  ${st.text}
+                </span>
               </div>
-              <span class="px-2 py-0.5 rounded font-bold text-[11px] ${l.type === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${l.type}
-              </span>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<p class="text-slate-400">No attendance logs in the last 3 months.</p>`;
 
+      // Leaves
       document.getElementById("myLeaveStatusList").innerHTML = leaves.length
         ? leaves.slice().reverse().map(lv => `
             <div class="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
@@ -1037,34 +1349,62 @@
           `).join("")
         : `<p class="text-slate-400">No leave requests applied.</p>`;
 
+      // Received Salary Slips (Rendered with Custom Template)
+      const defaultTpl = getSlipTemplate();
+      const themeMap = {
+        blue: { header: "bg-blue-700 text-white", accent: "text-blue-700", border: "border-blue-200" },
+        slate: { header: "bg-slate-900 text-white", accent: "text-slate-900", border: "border-slate-300" },
+        emerald: { header: "bg-emerald-700 text-white", accent: "text-emerald-700", border: "border-emerald-200" }
+      };
+
       document.getElementById("staffReceivedSlips").innerHTML = slips.length
-        ? slips.slice().reverse().map((sl, idx) => `
-            <div id="slipCard-${idx}" class="p-3.5 bg-slate-50 rounded-xl border-2 border-slate-200 space-y-2">
-              <div class="flex justify-between items-center border-b pb-2">
-                <div>
-                  <p class="font-extrabold text-slate-900 uppercase">${sl.company}</p>
-                  <p class="text-[10px] text-slate-500">Pay Slip • Month: <strong>${sl.month}</strong></p>
+        ? slips.slice().reverse().map((sl, idx) => {
+            const tpl = sl.tplSnapshot || defaultTpl;
+            const th = themeMap[tpl.themeColor] || themeMap.blue;
+            return `
+              <div id="slipCard-${idx}" class="bg-white rounded-xl border-2 ${th.border} overflow-hidden shadow-sm">
+                <div class="${th.header} p-3 flex justify-between items-center">
+                  <div>
+                    <p class="font-extrabold text-sm uppercase">${sl.company}</p>
+                    <p class="text-[10px] opacity-85">${tpl.companyAddress || ''}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[10px] font-bold uppercase">${tpl.headerTitle}</p>
+                    <p class="text-[11px] font-extrabold">${sl.month}</p>
+                  </div>
                 </div>
-                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">PAID</span>
+                <div class="p-3 space-y-2">
+                  <div class="grid grid-cols-2 gap-1 text-[11px] bg-slate-50 p-2 rounded border">
+                    <span>Name: <strong>${sl.staffName}</strong></span>
+                    <span class="text-right">ID: <strong>${sl.staffId}</strong></span>
+                    ${tpl.showFather ? `<span>Father: <strong>${sl.fatherName || staffObj.fatherName || '-'}</strong></span>` : ''}
+                    ${tpl.showDob ? `<span class="text-right">DOB: <strong>${sl.dob || staffObj.dob || '-'}</strong></span>` : ''}
+                    ${tpl.showBank ? `<span>Bank A/C: <strong>${sl.bankAcc || staffObj.bankAcc || 'N/A'}</strong></span>` : ''}
+                    ${tpl.showUan ? `<span class="text-right">UAN: <strong>${sl.uan || staffObj.uan || 'N/A'}</strong></span>` : ''}
+                    <span>Designation: <strong>${sl.role}</strong></span>
+                    <span class="text-right">Paid Days: <strong>${sl.days}</strong></span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-1 text-[11px] px-1">
+                    <span class="text-slate-600">Basic Earned:</span><span class="text-right font-semibold">₹${sl.earnedBasic}</span>
+                    <span class="text-slate-600">HRA Earned:</span><span class="text-right font-semibold text-emerald-700">+₹${sl.earnedHra}</span>
+                    <span class="text-slate-600">PF Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.pfDed}</span>
+                    <span class="text-slate-600">ESIC Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.esicDed}</span>
+                    <span class="text-slate-600">Other Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.otherDed}</span>
+                  </div>
+
+                  <div class="flex justify-between items-center pt-2 border-t font-extrabold text-sm ${th.accent}">
+                    <span>Net Payable Salary</span>
+                    <span>₹${sl.netPay.toLocaleString("en-IN")}</span>
+                  </div>
+                  <p class="text-[9px] text-slate-400 italic text-center pt-1">${tpl.footerNote || ''}</p>
+                  <button onclick="printElement('slipCard-${idx}')" class="w-full bg-slate-900 text-white py-1.5 rounded-lg text-[11px] font-bold no-print">
+                    Print / Download PDF Slip
+                  </button>
+                </div>
               </div>
-              <div class="grid grid-cols-2 gap-1 text-[11px]">
-                <span class="text-slate-500">Employee: <strong>${sl.staffName} (${sl.staffId})</strong></span>
-                <span class="text-slate-500 text-right">Paid Days: <strong>${sl.days}</strong></span>
-                <span class="text-slate-600">Basic Earned:</span><span class="text-right font-semibold">₹${sl.earnedBasic}</span>
-                <span class="text-slate-600">HRA Earned:</span><span class="text-right font-semibold text-emerald-700">+₹${sl.earnedHra}</span>
-                <span class="text-slate-600">PF Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.pfDed}</span>
-                <span class="text-slate-600">ESIC Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.esicDed}</span>
-                <span class="text-slate-600">Other Deduction:</span><span class="text-right font-semibold text-red-600">-₹${sl.otherDed}</span>
-              </div>
-              <div class="flex justify-between items-center pt-2 border-t font-extrabold text-sm text-blue-700">
-                <span>Net Payable Salary</span>
-                <span>₹${sl.netPay.toLocaleString("en-IN")}</span>
-              </div>
-              <button onclick="printElement('slipCard-${idx}')" class="w-full bg-slate-900 text-white py-1.5 rounded-lg text-[11px] font-bold no-print">
-                Print / Download PDF Slip
-              </button>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<p class="text-slate-400">No salary slips sent by Admin yet.</p>`;
     }
 
