@@ -1,17 +1,28 @@
-{
-  "name": "QR Attendance Pro",
-  "short_name": "QR Pro",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/3126/3126504.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var apiKey = "6oS1E4fRG0KA6LK2XpsGNCI08clRjYhlzJ2imsgLRz876nQunW1Mj2lWR11gVHZHZqLGzMrWB178rN08";
+  var mobile = data.mobile;
+  var message = data.message;
+
+  var url = "https://www.fast2sms.com/dev/bulkV2";
+  var payload = {
+    "route": "q",
+    "message": message,
+    "flash": 0,
+    "numbers": mobile
+  };
+
+  var options = {
+    "method": "post",
+    "headers": {
+      "authorization": apiKey,
+      "Content-Type": "application/json"
+    },
+    "payload": JSON.stringify(payload),
+    "muteHttpExceptions": true
+  };
+
+  var response = UrlFetchApp.fetch(url, options);
+  return ContentService.createTextOutput(response.getContentText())
+    .setMimeType(ContentService.MimeType.JSON);
 }
