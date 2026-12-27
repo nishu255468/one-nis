@@ -3,667 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARJUN PUBLIC SR. SEC. SCHOOL — ERP Portal</title>
-  <meta name="theme-color" content="#1e3a8a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-
-  <!-- Tailwind CSS CDN -->
+  <title>CITY CARE HOSPITAL — Management System (HMS)</title>
+  <meta name="theme-color" content="#0f766e" />
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans Devanagari -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- FontAwesome 6 Icons -->
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- jsPDF for PDF Fee Receipts, Marksheets & Salary Slips -->
+  <!-- jsPDF for Invoice PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- qrcode.js for Student ID Card QR Codes -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <style>
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fade-in { animation: fadeIn 0.22s ease-out; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-    @media print {
-      body * { visibility: hidden !important; }
-      #idCardPrintArea, #idCardPrintArea * { visibility: visible !important; }
-      #idCardPrintArea {
-        position: fixed;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 340px !important;
-        box-shadow: none !important;
-      }
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- Toast Notification Container -->
+  <!-- Toast Container -->
   <div id="toastContainer" class="fixed top-4 right-4 left-4 md:left-auto z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Custom Confirm Modal (No browser confirm/alert) -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[130] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 fade-in text-center">
-      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
-        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-      </div>
-      <h3 class="font-bold text-slate-900 text-base" id="confirmTitle">Confirm Action</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-5" id="confirmMessage">Are you sure you want to proceed?</p>
-      <div class="flex gap-2">
-        <button type="button" onclick="resolveConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
-        <button type="button" onclick="resolveConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md transition">Yes, Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== PRODUCTION LOGIN SCREEN (NO DEMO) ==================== -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-indigo-900 to-blue-900">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden fade-in border border-white/10">
-      <!-- School Brand Header -->
-      <div class="bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-800 p-6 text-white text-center relative">
-        <button type="button" onclick="toggleLanguage()" class="absolute top-4 right-4 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition flex items-center gap-1.5">
-          <i class="fa-solid fa-language"></i> <span id="loginLangBtnText">हिंदी</span>
-        </button>
-        <div class="w-16 h-16 bg-white text-blue-900 rounded-2xl mx-auto flex items-center justify-center shadow-xl mb-3">
-          <i class="fa-solid fa-school-flag text-3xl"></i>
-        </div>
-        <h1 class="text-lg sm:text-xl font-black tracking-tight leading-snug">ARJUN PUBLIC SR. SEC. SCHOOL</h1>
-        <p class="text-blue-200 text-[11px] font-semibold tracking-wider uppercase mt-1">
-          <i class="fa-solid fa-location-dot mr-1"></i>BIHTA, SAHA, AMBALA, HR
-        </p>
-      </div>
-
-      <div class="p-6 space-y-5">
-        <!-- Role Selector -->
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2" data-i18n="selectRole">Select Portal Role</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="selectLoginRole('admin')" id="roleBtn-admin" class="role-btn py-2.5 px-2 rounded-xl border-2 border-indigo-700 bg-indigo-50 text-indigo-800 font-bold text-xs flex flex-col items-center gap-1 transition">
-              <i class="fa-solid fa-user-shield text-base"></i>
-              <span data-i18n="roleAdmin">Admin</span>
-            </button>
-            <button type="button" onclick="selectLoginRole('teacher')" id="roleBtn-teacher" class="role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs flex flex-col items-center gap-1 transition">
-              <i class="fa-solid fa-chalkboard-user text-base"></i>
-              <span data-i18n="roleTeacher">Teacher</span>
-            </button>
-            <button type="button" onclick="selectLoginRole('parent')" id="roleBtn-parent" class="role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs flex flex-col items-center gap-1 transition">
-              <i class="fa-solid fa-user-group text-base"></i>
-              <span data-i18n="roleParent">Parent</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Error Box -->
-        <div id="loginErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center gap-2">
-          <i class="fa-solid fa-circle-exclamation shrink-0"></i>
-          <span id="loginErrorText">Invalid credentials.</span>
-        </div>
-
-        <!-- Secure Login Form -->
-        <form onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" id="loginUserLabel" data-i18n="userIdLabel">Email / Username</label>
-            <div class="relative">
-              <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-400"></i>
-              <input id="loginUser" type="text" required autocomplete="username" placeholder="Enter your login ID" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="passwordLabel">Password</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
-              <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
-              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-0.5">
-                <i id="passEyeIcon" class="fa-solid fa-eye text-sm"></i>
-              </button>
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-900 to-indigo-700 hover:from-blue-800 hover:to-indigo-600 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-indigo-900/20 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span data-i18n="signInBtn">Sign In to ERP Portal</span>
-          </button>
-        </form>
-
-        <div class="pt-3 border-t border-slate-100 text-center">
-          <p class="text-[11px] text-slate-400 font-medium">Authorized School Personnel & Parents Only</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN APP SHELL ==================== -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
+  <div class="min-h-screen flex flex-col md:flex-row">
     <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex md:w-64 lg:w-72 flex-col bg-gradient-to-b from-blue-950 via-blue-900 to-indigo-950 text-white shrink-0 sticky top-0 h-screen shadow-xl">
+    <aside class="hidden md:flex md:w-64 flex-col bg-gradient-to-b from-teal-900 via-teal-800 to-slate-900 text-white shrink-0 sticky top-0 h-screen shadow-xl">
       <div class="p-5 border-b border-white/10">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white text-blue-900 flex items-center justify-center shrink-0 shadow">
-            <i class="fa-solid fa-school-flag text-xl"></i>
+          <div class="w-10 h-10 rounded-2xl bg-white text-teal-800 flex items-center justify-center shrink-0 shadow">
+            <i class="fa-solid fa-hospital text-xl"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="font-black text-xs leading-tight tracking-tight">ARJUN PUBLIC SR. SEC. SCHOOL</h1>
-            <p class="text-[10px] text-blue-200 mt-0.5 truncate">BIHTA, SAHA, AMBALA, HR</p>
+            <h1 class="font-extrabold text-sm leading-tight truncate">CITY CARE HOSPITAL</h1>
+            <p class="text-[10px] text-teal-200 mt-0.5 truncate">Hospital Management System</p>
           </div>
         </div>
       </div>
-      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1 no-scrollbar"></nav>
-      <div class="p-4 border-t border-white/10 space-y-2">
-        <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-white/10">
-          <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-xs font-bold" id="sidebarAvatar">A</div>
-          <div class="min-w-0">
-            <p class="text-xs font-bold truncate" id="sidebarUserName">Administrator</p>
-            <p class="text-[10px] text-blue-200 uppercase" id="sidebarUserRole">ADMIN</p>
-          </div>
-        </div>
-        <button type="button" onclick="logout()" class="w-full py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">Logout</span>
-        </button>
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+      <div class="p-4 border-t border-white/10 text-[11px] text-teal-200">
+        <p class="font-semibold">All records synced locally</p>
+        <p class="text-teal-300/80 mt-0.5">Export JSON backup anytime</p>
       </div>
     </aside>
 
-    <!-- Right Content Area -->
+    <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
       <!-- Top Header -->
       <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
         <div class="px-4 h-16 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0 md:hidden">
-            <div class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-school-flag text-base"></i>
+            <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-hospital text-base"></i>
             </div>
             <div class="min-w-0">
-              <h1 class="font-extrabold text-xs text-blue-950 truncate">ARJUN PUBLIC SR. SEC. SCHOOL</h1>
-              <p class="text-[10px] text-slate-500 truncate">BIHTA, SAHA, AMBALA, HR</p>
+              <h1 class="font-extrabold text-xs text-slate-900 truncate">CITY CARE HOSPITAL</h1>
+              <p class="text-[10px] text-slate-500 truncate">HMS Portal</p>
             </div>
           </div>
           <div class="hidden md:flex items-center gap-2 min-w-0">
-            <h2 class="font-extrabold text-slate-800 text-base truncate" id="desktopPageTitle">Dashboard</h2>
-            <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold uppercase" id="headerRoleBadge">ADMIN</span>
+            <h2 class="font-extrabold text-slate-800 text-base truncate" id="pageTitle">Dashboard</h2>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="toggleLanguage()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-language"></i> <span id="headerLangBtnText">हिंदी</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openStaffModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition" title="Active Staff / System Info">
+              <i class="fa-solid fa-user-shield text-teal-700"></i>
+              <span id="activeStaffBadge" class="max-w-[130px] truncate">Admin (HMS-01)</span>
             </button>
-            <button type="button" onclick="logout()" class="md:hidden bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-xl text-xs font-bold transition" title="Logout">
-              <i class="fa-solid fa-right-from-bracket"></i>
+            <button type="button" onclick="toggleLang()" class="bg-teal-50 hover:bg-teal-100 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-language"></i> <span id="langBtnText">हिंदी</span>
             </button>
           </div>
         </div>
       </header>
 
-      <!-- Main Dynamic Content -->
+      <!-- Dynamic Content -->
       <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-5"></main>
     </div>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-1 py-1.5">
-      <div id="mobileBottomNav" class="grid gap-0.5"></div>
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg px-1 py-1.5">
+      <div id="mobileNav" class="grid grid-cols-5 gap-0.5"></div>
     </nav>
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Student Add/Edit Modal -->
-  <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto fade-in">
-      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
-        <h3 class="font-bold text-lg text-slate-900" id="studentModalTitle">Add Student</h3>
-        <button type="button" onclick="closeModal('studentModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="saveStudent(event)" class="p-5 space-y-3.5">
-        <input type="hidden" id="stuId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Student Full Name *</label>
-            <input id="stuName" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Admission No (Parent Login ID) *</label>
-            <input id="stuAdmNo" required placeholder="e.g. APS-2026-001" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Class & Section *</label>
-            <select id="stuClass" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-600">
-              <option>Nursery</option><option>LKG</option><option>UKG</option>
-              <option>Class 1 - A</option><option>Class 2 - A</option><option>Class 3 - A</option>
-              <option>Class 4 - A</option><option>Class 5 - A</option><option>Class 6 - A</option>
-              <option>Class 7 - A</option><option>Class 8 - A</option><option>Class 9 - A</option>
-              <option>Class 10 - A</option><option>Class 11 - Science</option><option>Class 11 - Commerce</option>
-              <option>Class 11 - Arts</option><option>Class 12 - Science</option><option>Class 12 - Commerce</option>
-              <option>Class 12 - Arts</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Roll No *</label>
-            <input id="stuRoll" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Father's Name *</label>
-            <input id="stuFather" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Mother's Name</label>
-            <input id="stuMother" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Parent Phone (WhatsApp) *</label>
-            <input id="stuPhone" required type="tel" placeholder="10-digit mobile" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Date of Birth</label>
-            <input id="stuDob" type="date" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="text-xs font-semibold text-slate-600">Residential Address</label>
-            <input id="stuAddress" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Monthly Fee (₹) *</label>
-            <input id="stuMonthlyFee" required type="number" min="0" value="1500" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Parent Portal Password *</label>
-            <input id="stuPassword" required placeholder="Set login password" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeModal('studentModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-md">Save Student</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Student QR ID Card Modal -->
-  <div id="idCardModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 fade-in">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-slate-800">Student ID Card</h3>
-        <button type="button" onclick="closeModal('idCardModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div id="idCardPrintArea" class="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900 text-white rounded-2xl overflow-hidden shadow-xl border border-blue-700/40">
-        <div class="p-4 text-center border-b border-white/15">
-          <div class="text-xs font-black tracking-wide leading-tight">ARJUN PUBLIC SR. SEC. SCHOOL</div>
-          <div class="text-[10px] text-blue-200 mt-0.5">BIHTA, SAHA, AMBALA, HR</div>
-        </div>
-        <div class="p-5 bg-white text-slate-800 flex flex-col items-center text-center">
-          <div class="w-16 h-16 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-2xl font-black mb-2 border-2 border-blue-900" id="idAvatar">A</div>
-          <h4 class="font-extrabold text-lg text-slate-900" id="idName">-</h4>
-          <p class="text-xs font-bold text-indigo-700 mb-3" id="idClassRoll">-</p>
-          <div class="w-full text-left text-xs space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
-            <div class="flex justify-between gap-2"><span class="text-slate-500">Adm No:</span><span class="font-bold" id="idAdmNo">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500">Father:</span><span class="font-semibold truncate" id="idFather">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500">Phone:</span><span class="font-semibold" id="idPhone">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500">DOB:</span><span class="font-semibold" id="idDob">-</span></div>
-          </div>
-          <div id="idQrCode" class="p-2 bg-white border border-slate-200 rounded-xl shadow-sm"></div>
-          <p class="text-[9px] text-slate-400 mt-2 uppercase tracking-wider font-semibold">Official Student Identity Card</p>
-        </div>
-      </div>
-      <button type="button" onclick="window.print()" class="w-full mt-4 py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2">
-        <i class="fa-solid fa-print"></i> Print / Save ID Card
-      </button>
-    </div>
-  </div>
-
-  <!-- Fee Payment Modal -->
-  <div id="feePayModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Add Patient Modal -->
+  <div id="patientModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 fade-in">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-slate-900">Collect Fee Payment</h3>
-        <button type="button" onclick="closeModal('feePayModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <h3 class="font-bold text-slate-900">Register New Patient</h3>
+        <button type="button" onclick="closeModal('patientModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="saveFeePayment(event)" class="space-y-3">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Select Student *</label>
-          <select id="feeStuSelect" required class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-600"></select>
+      <form onsubmit="savePatient(event)" class="space-y-3">
+        <div><label class="text-xs font-semibold text-slate-600">Full Name *</label><input id="ptName" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-600">Age *</label><input id="ptAge" type="number" min="0" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Gender *</label><select id="ptGender" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"><option>Male</option><option>Female</option><option>Other</option></select></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Fee Month *</label>
-            <select id="feeMonth" required class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              <option>April</option><option>May</option><option>June</option><option>July</option>
-              <option>August</option><option>September</option><option>October</option><option>November</option>
-              <option>December</option><option>January</option><option>February</option><option>March</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Amount (₹) *</label>
-            <input id="feeAmount" type="number" min="1" required class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-emerald-700 outline-none focus:border-emerald-600" />
-          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Phone *</label><input id="ptPhone" type="tel" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Blood Group</label><select id="ptBlood" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option><option>O-</option><option>A-</option><option>B-</option><option>AB-</option></select></div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Payment Mode *</label>
-            <select id="feeMode" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Status *</label>
-            <select id="feeStatus" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              <option value="Paid">Paid</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Remarks (Optional)</label>
-          <input id="feeRemarks" placeholder="e.g. Tuition + Bus Fee" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-        </div>
-        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md">
-          <i class="fa-solid fa-check-circle mr-1"></i> Record & Download Receipt PDF
-        </button>
+        <div><label class="text-xs font-semibold text-slate-600">Patient Type *</label><select id="ptType" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"><option value="OPD">OPD (Outpatient)</option><option value="IPD">IPD (Admitted)</option></select></div>
+        <div><label class="text-xs font-semibold text-slate-600">Problem / Symptoms</label><input id="ptIssue" placeholder="e.g. Fever, Checkup" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+        <button type="submit" class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow">Save Patient</button>
       </form>
     </div>
   </div>
 
-  <!-- Teacher Add/Edit Modal -->
-  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto fade-in">
-      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900" id="teacherModalTitle">Add Teacher</h3>
-        <button type="button" onclick="closeModal('teacherModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="saveTeacher(event)" class="p-5 space-y-3">
-        <input type="hidden" id="tchId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Full Name *</label>
-            <input id="tchName" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Employee ID *</label>
-            <input id="tchEmpId" required placeholder="e.g. TCH-001" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Email / Login ID *</label>
-            <input id="tchEmail" required placeholder="teacher@aps.in" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Portal Password *</label>
-            <input id="tchPassword" required placeholder="Set password" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Subject *</label>
-            <input id="tchSubject" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Phone *</label>
-            <input id="tchPhone" required type="tel" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Basic Salary (₹) *</label>
-            <input id="tchBasic" required type="number" min="0" value="20000" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">HRA / Allowances (₹)</label>
-            <input id="tchHra" type="number" min="0" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Deductions / PF (₹)</label>
-            <input id="tchDed" type="number" min="0" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Paid Days (out of 30)</label>
-            <input id="tchDays" type="number" min="0" max="31" value="30" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-          </div>
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md">Save Teacher</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Notice / Homework Modal -->
-  <div id="noticeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Add Doctor Modal -->
+  <div id="doctorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 fade-in">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-slate-900">Post Notice / Homework</h3>
-        <button type="button" onclick="closeModal('noticeModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <h3 class="font-bold text-slate-900">Add Doctor</h3>
+        <button type="button" onclick="closeModal('doctorModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="saveNotice(event)" class="space-y-3">
+      <form onsubmit="saveDoctor(event)" class="space-y-3">
+        <div><label class="text-xs font-semibold text-slate-600">Doctor Name *</label><input id="drName" required placeholder="Dr. ..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+        <div><label class="text-xs font-semibold text-slate-600">Specialization *</label><input id="drSpec" required placeholder="e.g. Physician, Ortho" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Type *</label>
-            <select id="ntcType" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              <option value="Notice">School Notice</option>
-              <option value="Homework">Homework</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Target Audience *</label>
-            <select id="ntcClass" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              <option>All Classes</option>
-              <option>Nursery</option><option>LKG</option><option>UKG</option>
-              <option>Class 1 - A</option><option>Class 2 - A</option><option>Class 3 - A</option>
-              <option>Class 4 - A</option><option>Class 5 - A</option><option>Class 6 - A</option>
-              <option>Class 7 - A</option><option>Class 8 - A</option><option>Class 9 - A</option>
-              <option>Class 10 - A</option><option>Class 11 - Science</option><option>Class 11 - Commerce</option>
-              <option>Class 11 - Arts</option><option>Class 12 - Science</option><option>Class 12 - Commerce</option>
-              <option>Class 12 - Arts</option>
-            </select>
-          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Phone *</label><input id="drPhone" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">OPD Fee (₹) *</label><input id="drFee" type="number" min="0" required value="500" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Title *</label>
-          <input id="ntcTitle" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Description *</label>
-          <textarea id="ntcBody" required rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md">Publish Now</button>
+        <button type="submit" class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow">Save Doctor</button>
       </form>
     </div>
   </div>
 
-  <!-- Exam Marks Entry Modal -->
-  <div id="examModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Add Appointment Modal -->
+  <div id="apptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 fade-in">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-slate-900">Enter Exam Marks</h3>
-        <button type="button" onclick="closeModal('examModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <h3 class="font-bold text-slate-900">Book OPD Appointment</h3>
+        <button type="button" onclick="closeModal('apptModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="saveExamMarks(event)" class="space-y-3">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Select Student *</label>
-          <select id="exStuSelect" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select>
+      <form onsubmit="saveAppt(event)" class="space-y-3">
+        <div><label class="text-xs font-semibold text-slate-600">Select Patient *</label><select id="apPt" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select></div>
+        <div><label class="text-xs font-semibold text-slate-600">Select Doctor *</label><select id="apDr" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-600">Date *</label><input id="apDate" type="date" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Time *</label><input id="apTime" type="time" required value="10:30" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" /></div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Exam Term *</label>
-          <select id="exTerm" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-            <option>Unit Test - 1</option>
-            <option>Half Yearly</option>
-            <option>Unit Test - 2</option>
-            <option>Annual Exam</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="text-xs font-semibold text-slate-600">English (100)</label><input id="exEnglish" type="number" min="0" max="100" required value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none" /></div>
-          <div><label class="text-xs font-semibold text-slate-600">Hindi (100)</label><input id="exHindi" type="number" min="0" max="100" required value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none" /></div>
-          <div><label class="text-xs font-semibold text-slate-600">Mathematics (100)</label><input id="exMath" type="number" min="0" max="100" required value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none" /></div>
-          <div><label class="text-xs font-semibold text-slate-600">Science (100)</label><input id="exScience" type="number" min="0" max="100" required value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none" /></div>
-          <div class="col-span-2"><label class="text-xs font-semibold text-slate-600">Social Science (100)</label><input id="exSST" type="number" min="0" max="100" required value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none" /></div>
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md">Save Marks & Calculate Result</button>
+        <button type="submit" class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow">Confirm Appointment</button>
       </form>
     </div>
   </div>
 
-  <!-- Parent Online UPI Fee Payment Modal -->
-  <div id="upiPayModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto fade-in">
-      <div class="sticky top-0 bg-gradient-to-r from-indigo-900 to-blue-900 text-white px-5 py-4 flex items-center justify-between z-10">
-        <div>
-          <h3 class="font-bold text-base" data-i18n="upiModalTitle">Pay Fee via UPI</h3>
-          <p class="text-[11px] text-blue-200" data-i18n="upiModalSub">Scan QR or open any UPI App</p>
-        </div>
-        <button type="button" onclick="closeModal('upiPayModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+  <!-- Create Bill Modal -->
+  <div id="billModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-900">Generate Hospital Bill</h3>
+        <button type="button" onclick="closeModal('billModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="upiModalBody" class="p-5 space-y-4"></div>
+      <form onsubmit="saveBill(event)" class="space-y-3">
+        <div><label class="text-xs font-semibold text-slate-600">Select Patient *</label><select id="blPt" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-600">OPD / Doctor Fee (₹)</label><input id="blOpd" type="number" min="0" value="500" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Room / Bed Charge (₹)</label><input id="blRoom" type="number" min="0" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-600">Medicine / Lab (₹)</label><input id="blMed" type="number" min="0" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Status</label><select id="blStatus" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow">Save & Download Invoice PDF</button>
+      </form>
     </div>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <!-- Active Staff & System Info Modal -->
+  <div id="staffModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-900">Active Staff & System Info</h3>
+        <button type="button" onclick="closeModal('staffModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveActiveStaff(event)" class="space-y-3">
+        <div><label class="text-xs font-semibold text-slate-600">Staff Name *</label><input id="stName" required placeholder="e.g. Rajesh Verma" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-600">Staff ID *</label><input id="stId" required placeholder="e.g. OPD-102" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+          <div><label class="text-xs font-semibold text-slate-600">Department *</label>
+            <select id="stDept" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+              <option>Admin</option>
+              <option>OPD</option>
+              <option>IPD</option>
+              <option>Pharmacy</option>
+              <option>Doctor</option>
+              <option>Reception</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="text-xs font-semibold text-slate-600">System / Terminal Name *</label><input id="stSys" required placeholder="e.g. OPD-DESK-PC-01" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" /></div>
+        <button type="submit" class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow">Save Active Operator</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Script -->
   <script>
-    /**
-     * =========================================================================
-     * FIREBASE FIRESTORE CLOUD SYNC CONFIGURATION (PRODUCTION READY)
-     * -------------------------------------------------------------------------
-     * To sync data across multiple devices in real-time:
-     * 1. Create a project at https://console.firebase.google.com
-     * 2. Paste your Firebase Web App config below.
-     * 3. Connect Firestore read/write inside saveData() and loadData().
-     * =========================================================================
-     */
-    const FIREBASE_CONFIG_PLACEHOLDER = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
-    const SCHOOL_NAME = "ARJUN PUBLIC SR. SEC. SCHOOL";
-    const SCHOOL_ADDRESS = "BIHTA, SAHA, AMBALA, HR";
-    const ADMIN_EMAIL = "nishant@aps.in"; // Case-insensitive check
-    const ADMIN_PASS = "APs@121";
-
+    const HOSPITAL_NAME = "CITY CARE HOSPITAL";
     const KEYS = {
-      lang: 'aps_erp_lang',
-      session: 'aps_erp_session',
-      students: 'aps_erp_students',
-      teachers: 'aps_erp_teachers',
-      attendance: 'aps_erp_attendance',
-      fees: 'aps_erp_fees',
-      exams: 'aps_erp_exams',
-      notices: 'aps_erp_notices',
-      settings: 'aps_erp_settings'
+      lang: 'hms_lang',
+      patients: 'hms_patients',
+      doctors: 'hms_doctors',
+      appointments: 'hms_appointments',
+      bills: 'hms_bills',
+      beds: 'hms_beds',
+      staff: 'hms_active_staff'
     };
 
     const i18n = {
       en: {
-        selectRole: 'Select Portal Role',
-        roleAdmin: 'Admin',
-        roleTeacher: 'Teacher',
-        roleParent: 'Parent',
-        userIdLabel: 'Email / Username',
-        passwordLabel: 'Password',
-        signInBtn: 'Sign In to ERP Portal',
-        logout: 'Logout',
-        navDashboard: 'Dashboard',
-        navStudents: 'Students',
-        navAttendance: 'Attendance',
-        navFees: 'Fees',
-        navExams: 'Exams',
-        navTeachers: 'Staff & Payroll',
-        navNotices: 'Notices',
-        navSettings: 'Settings & Backup',
-        totalStudents: 'Total Students',
-        totalTeachers: 'Total Teachers',
-        todayAttendance: "Today's Attendance",
-        feeCollected: 'Fee Collected',
-        pendingFees: 'Pending Fees',
-        payViaUpi: 'Pay via UPI',
-        upiModalTitle: 'Pay Fee via UPI',
-        upiModalSub: 'Scan QR or open any UPI App',
-        upiNotConfigured: 'School UPI ID is not configured yet. Please contact the school office or ask Admin to set the UPI ID in Settings.',
-        copyUpiId: 'Copy UPI ID',
-        upiCopied: 'UPI ID copied to clipboard!',
-        openUpiApp: 'Pay with UPI App (GPay / PhonePe / Paytm)',
-        utrLabel: '12-Digit UTR / Transaction Ref No *',
-        paymentAppLabel: 'UPI App Used',
-        paymentDateLabel: 'Payment Date',
-        submitUpiPayment: 'Submit Payment for Verification',
-        pendingVerification: 'Pending Verification',
-        approveAndPaid: 'Approve & Mark Paid',
-        rejectPayment: 'Reject',
-        upiSettingsTitle: 'School UPI Payment Settings',
-        schoolUpiIdLabel: 'School UPI ID (e.g. name@upi)',
-        payeeNameLabel: 'Account / Payee Name',
-        notePrefixLabel: 'Transaction Note Prefix',
-        saveUpiSettings: 'Save UPI Settings'
+        dashboard: 'Dashboard',
+        patients: 'Patients',
+        doctors: 'Doctors',
+        appointments: 'OPD / Appts',
+        beds: 'IPD Beds',
+        billing: 'Billing'
       },
       hi: {
-        selectRole: 'पोर्टल भूमिका चुनें',
-        roleAdmin: 'एडमिन',
-        roleTeacher: 'शिक्षक',
-        roleParent: 'अभिभावक',
-        userIdLabel: 'ईमेल / यूज़र आईडी',
-        passwordLabel: 'पासवर्ड',
-        signInBtn: 'ERP पोर्टल में लॉगिन करें',
-        logout: 'लॉगआउट',
-        navDashboard: 'डैशबोर्ड',
-        navStudents: 'छात्र',
-        navAttendance: 'हाजिरी',
-        navFees: 'फीस',
-        navExams: 'परीक्षा',
-        navTeachers: 'स्टाफ व वेतन',
-        navNotices: 'सूचनाएं',
-        navSettings: 'सेटिंग्स व बैकअप',
-        totalStudents: 'कुल छात्र',
-        totalTeachers: 'कुल शिक्षक',
-        todayAttendance: 'आज की उपस्थिति',
-        feeCollected: 'जमा फीस',
-        pendingFees: 'बकाया फीस',
-        payViaUpi: 'UPI से भुगतान करें',
-        upiModalTitle: 'UPI द्वारा ऑनलाइन फीस भुगतान',
-        upiModalSub: 'QR स्कैन करें या कोई भी UPI ऐप खोलें',
-        upiNotConfigured: 'स्कूल की UPI ID अभी सेट नहीं की गई है। कृपया स्कूल कार्यालय से संपर्क करें या एडमिन से सेटिंग्स में UPI ID जोड़ने को कहें।',
-        copyUpiId: 'UPI ID कॉपी करें',
-        upiCopied: 'UPI ID कॉपी हो गई!',
-        openUpiApp: 'UPI ऐप से भुगतान करें (GPay / PhonePe / Paytm)',
-        utrLabel: '12-अंकों का UTR / ट्रांज़ैक्शन नंबर *',
-        paymentAppLabel: 'उपयोग किया गया UPI ऐप',
-        paymentDateLabel: 'भुगतान की तारीख',
-        submitUpiPayment: 'सत्यापन के लिए भुगतान जमा करें',
-        pendingVerification: 'सत्यापन लंबित',
-        approveAndPaid: 'स्वीकृत करें (Paid)',
-        rejectPayment: 'अस्वीकार करें',
-        upiSettingsTitle: 'स्कूल UPI भुगतान सेटिंग्स',
-        schoolUpiIdLabel: 'स्कूल UPI ID (जैसे name@upi)',
-        payeeNameLabel: 'खाता / प्राप्तकर्ता का नाम',
-        notePrefixLabel: 'ट्रांज़ैक्शन नोट उपसर्ग',
-        saveUpiSettings: 'UPI सेटिंग्स सेव करें'
+        dashboard: 'डैशबोर्ड',
+        patients: 'मरीज़',
+        doctors: 'डॉक्टर',
+        appointments: 'ओपीडी / अपॉइंटमेंट',
+        beds: 'आईपीडी बेड',
+        billing: 'बिलिंग'
       }
     };
 
-    // Clean empty production state (Zero fake/demo data)
-    let state = {
-      lang: localStorage.getItem(KEYS.lang) || 'en',
-      session: readJSON(KEYS.session, null),
-      students: readJSON(KEYS.students, []),
-      teachers: readJSON(KEYS.teachers, []),
-      attendance: readJSON(KEYS.attendance, {}),
-      fees: readJSON(KEYS.fees, []),
-      exams: readJSON(KEYS.exams, []),
-      notices: readJSON(KEYS.notices, []),
-      settings: readJSON(KEYS.settings, {
-        upiId: '',
-        payeeName: SCHOOL_NAME,
-        notePrefix: 'Fee Payment'
-      })
-    };
-
-    let selectedLoginRole = 'admin';
-    let activeTab = 'dashboard';
-    let stuSearch = '';
-    let stuClassFilter = 'All';
-    let feeFilterStatus = 'All';
-    let attDate = new Date().toISOString().split('T')[0];
-    let attClass = '';
-    let confirmCallback = null;
-
-    function readJSON(key, fallback) {
+    function safeJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
@@ -672,1299 +245,443 @@
       }
     }
 
-    function persistAll() {
+    let state = {
+      lang: localStorage.getItem(KEYS.lang) || 'en',
+      activeStaff: safeJSON(KEYS.staff, null) || {
+        name: 'Admin',
+        id: 'HMS-01',
+        dept: 'Admin',
+        system: 'HMS-MAIN-DESK'
+      },
+      patients: safeJSON(KEYS.patients, [
+        { id: 'P1', name: 'Amit Sharma', age: 34, gender: 'Male', phone: '9876543210', blood: 'B+', type: 'OPD', issue: 'Fever & Cold' }
+      ]),
+      doctors: safeJSON(KEYS.doctors, [
+        { id: 'D1', name: 'Dr. R. K. Verma', spec: 'General Physician', phone: '9811122233', fee: 500 }
+      ]),
+      appointments: safeJSON(KEYS.appointments, []),
+      bills: safeJSON(KEYS.bills, []),
+      beds: safeJSON(KEYS.beds, [
+        { id: 'B1', room: 'G-101', ward: 'General Ward', status: 'Available', patientName: '' },
+        { id: 'B2', room: 'G-102', ward: 'General Ward', status: 'Occupied', patientName: 'Assigned Patient' },
+        { id: 'B3', room: 'ICU-01', ward: 'ICU', status: 'Available', patientName: '' },
+        { id: 'B4', room: 'PVT-201', ward: 'Private Room', status: 'Available', patientName: '' }
+      ])
+    };
+
+    let activeTab = 'dashboard';
+
+    function persist() {
       localStorage.setItem(KEYS.lang, state.lang);
-      if (state.session) localStorage.setItem(KEYS.session, JSON.stringify(state.session));
-      else localStorage.removeItem(KEYS.session);
-      localStorage.setItem(KEYS.students, JSON.stringify(state.students));
-      localStorage.setItem(KEYS.teachers, JSON.stringify(state.teachers));
-      localStorage.setItem(KEYS.attendance, JSON.stringify(state.attendance));
-      localStorage.setItem(KEYS.fees, JSON.stringify(state.fees));
-      localStorage.setItem(KEYS.exams, JSON.stringify(state.exams));
-      localStorage.setItem(KEYS.notices, JSON.stringify(state.notices));
-      localStorage.setItem(KEYS.settings, JSON.stringify(state.settings));
+      localStorage.setItem(KEYS.staff, JSON.stringify(state.activeStaff));
+      localStorage.setItem(KEYS.patients, JSON.stringify(state.patients));
+      localStorage.setItem(KEYS.doctors, JSON.stringify(state.doctors));
+      localStorage.setItem(KEYS.appointments, JSON.stringify(state.appointments));
+      localStorage.setItem(KEYS.bills, JSON.stringify(state.bills));
+      localStorage.setItem(KEYS.beds, JSON.stringify(state.beds));
     }
 
     function t(key) {
-      return (i18n[state.lang] && i18n[state.lang][key]) || i18n.en[key] || key;
+      return (i18n[state.lang] && i18n[state.lang][key]) || key;
     }
 
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-blue-900';
-      const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-      el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto fade-in`;
-      el.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${msg}</span>`;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+    function getAuditMeta() {
+      return {
+        name: state.activeStaff.name,
+        id: state.activeStaff.id,
+        dept: state.activeStaff.dept,
+        system: state.activeStaff.system,
+        at: new Date().toLocaleString('en-IN')
+      };
     }
 
-    function askConfirm(title, message, onConfirm) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
+    function updateStaffBadge() {
+      const el = document.getElementById('activeStaffBadge');
+      if (el && state.activeStaff) {
+        el.textContent = `${state.activeStaff.name} (${state.activeStaff.id})`;
+      }
     }
 
-    function resolveConfirm(ok) {
-      document.getElementById('confirmModal').classList.add('hidden');
-      if (ok && typeof confirmCallback === 'function') confirmCallback();
-      confirmCallback = null;
+    function openStaffModal() {
+      document.getElementById('stName').value = state.activeStaff.name || '';
+      document.getElementById('stId').value = state.activeStaff.id || '';
+      document.getElementById('stDept').value = state.activeStaff.dept || 'Admin';
+      document.getElementById('stSys').value = state.activeStaff.system || '';
+      openModal('staffModal');
     }
 
-    function toggleLanguage() {
+    function saveActiveStaff(e) {
+      e.preventDefault();
+      state.activeStaff = {
+        name: document.getElementById('stName').value.trim(),
+        id: document.getElementById('stId').value.trim(),
+        dept: document.getElementById('stDept').value,
+        system: document.getElementById('stSys').value.trim()
+      };
+      persist();
+      updateStaffBadge();
+      closeModal('staffModal');
+      showToast(`Operator set: ${state.activeStaff.name} (${state.activeStaff.id})`);
+    }
+
+    function toggleLang() {
       state.lang = state.lang === 'en' ? 'hi' : 'en';
-      persistAll();
-      applyTranslations();
-      if (state.session) {
-        renderNav();
-        renderActiveTab();
-      }
-    }
-
-    function applyTranslations() {
-      const btnText = state.lang === 'en' ? 'हिंदी' : 'English';
-      document.getElementById('loginLangBtnText').textContent = btnText;
-      document.getElementById('headerLangBtnText').textContent = btnText;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.getAttribute('data-i18n'));
-      });
-    }
-
-    function togglePasswordVisibility() {
-      const inp = document.getElementById('loginPass');
-      const icon = document.getElementById('passEyeIcon');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash text-sm';
-      } else {
-        inp.type = 'password';
-        icon.className = 'fa-solid fa-eye text-sm';
-      }
-    }
-
-    // ==================== STRICT PRODUCTION AUTHENTICATION ====================
-    function selectLoginRole(role) {
-      selectedLoginRole = role;
-      document.getElementById('loginErrorBox').classList.add('hidden');
-      document.querySelectorAll('.role-btn').forEach(btn => {
-        btn.className = 'role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs flex flex-col items-center gap-1 transition';
-      });
-      document.getElementById(`roleBtn-${role}`).className = 'role-btn py-2.5 px-2 rounded-xl border-2 border-indigo-700 bg-indigo-50 text-indigo-800 font-bold text-xs flex flex-col items-center gap-1 transition';
-
-      const lbl = document.getElementById('loginUserLabel');
-      const inp = document.getElementById('loginUser');
-      if (role === 'admin') { lbl.textContent = 'Admin Email'; inp.placeholder = 'Enter admin email'; }
-      if (role === 'teacher') { lbl.textContent = 'Teacher Email / Employee ID'; inp.placeholder = 'Enter email or employee ID'; }
-      if (role === 'parent') { lbl.textContent = 'Student Admission No'; inp.placeholder = 'Enter admission number'; }
-    }
-
-    function showLoginError(msg) {
-      document.getElementById('loginErrorText').textContent = msg;
-      document.getElementById('loginErrorBox').classList.remove('hidden');
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      document.getElementById('loginErrorBox').classList.add('hidden');
-      const user = document.getElementById('loginUser').value.trim();
-      const pass = document.getElementById('loginPass').value;
-
-      if (selectedLoginRole === 'admin') {
-        if (user.toLowerCase() === ADMIN_EMAIL && pass === ADMIN_PASS) {
-          startSession({ role: 'admin', name: 'Principal / Admin', id: 'ADMIN' });
-        } else {
-          showLoginError('Invalid Admin email or password.');
-        }
-        return;
-      }
-
-      if (selectedLoginRole === 'teacher') {
-        const tch = state.teachers.find(x =>
-          (x.email.toLowerCase() === user.toLowerCase() || x.empId.toLowerCase() === user.toLowerCase()) &&
-          x.password === pass
-        );
-        if (tch) {
-          startSession({ role: 'teacher', name: tch.name, id: tch.id });
-        } else {
-          showLoginError('Invalid Teacher credentials. Contact Admin if account is not created.');
-        }
-        return;
-      }
-
-      if (selectedLoginRole === 'parent') {
-        const stu = state.students.find(x =>
-          x.admNo.toLowerCase() === user.toLowerCase() &&
-          x.password === pass
-        );
-        if (stu) {
-          startSession({ role: 'parent', name: `${stu.father} (${stu.name})`, id: stu.id });
-        } else {
-          showLoginError('Invalid Admission No or password. Contact school office.');
-        }
-      }
-    }
-
-    function startSession(session) {
-      state.session = session;
-      persistAll();
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-      document.getElementById('sidebarAvatar').textContent = session.name.charAt(0).toUpperCase();
-      document.getElementById('sidebarUserName').textContent = session.name;
-      document.getElementById('sidebarUserRole').textContent = session.role.toUpperCase();
-      document.getElementById('headerRoleBadge').textContent = session.role.toUpperCase();
-      activeTab = 'dashboard';
-      applyTranslations();
+      document.getElementById('langBtnText').textContent = state.lang === 'en' ? 'हिंदी' : 'English';
+      persist();
       renderNav();
-      renderActiveTab();
-      showToast(`Signed in as ${session.name}`);
+      renderTab();
     }
 
-    function logout() {
-      state.session = null;
-      persistAll();
-      document.getElementById('loginPass').value = '';
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const d = document.createElement('div');
+      d.className = 'bg-teal-800 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto fade-in';
+      d.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${msg}</span>`;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
     }
 
-    // ==================== NAVIGATION ====================
-    const NAV_ITEMS = [
-      { id: 'dashboard', icon: 'fa-chart-pie', labelKey: 'navDashboard', roles: ['admin', 'teacher', 'parent'] },
-      { id: 'students', icon: 'fa-user-graduate', labelKey: 'navStudents', roles: ['admin'] },
-      { id: 'attendance', icon: 'fa-calendar-check', labelKey: 'navAttendance', roles: ['admin', 'teacher', 'parent'] },
-      { id: 'fees', icon: 'fa-indian-rupee-sign', labelKey: 'navFees', roles: ['admin', 'parent'] },
-      { id: 'exams', icon: 'fa-file-signature', labelKey: 'navExams', roles: ['admin', 'teacher', 'parent'] },
-      { id: 'teachers', icon: 'fa-chalkboard-user', labelKey: 'navTeachers', roles: ['admin'] },
-      { id: 'notices', icon: 'fa-bullhorn', labelKey: 'navNotices', roles: ['admin', 'teacher', 'parent'] },
-      { id: 'settings', icon: 'fa-gear', labelKey: 'navSettings', roles: ['admin'] }
-    ];
-
-    function renderNav() {
-      const role = state.session?.role || 'admin';
-      const items = NAV_ITEMS.filter(i => i.roles.includes(role));
-
-      document.getElementById('sidebarNav').innerHTML = items.map(i => `
-        <button type="button" onclick="switchTab('${i.id}')" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-3 transition ${activeTab === i.id ? 'bg-white text-blue-950 shadow-md' : 'text-blue-100 hover:bg-white/10'}">
-          <i class="fa-solid ${i.icon} w-4 text-center"></i>
-          <span>${t(i.labelKey)}</span>
-        </button>
-      `).join('');
-
-      const mItems = items.slice(0, 5);
-      const mobileNav = document.getElementById('mobileBottomNav');
-      mobileNav.style.gridTemplateColumns = `repeat(${mItems.length}, minmax(0, 1fr))`;
-      mobileNav.innerHTML = mItems.map(i => `
-        <button type="button" onclick="switchTab('${i.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${activeTab === i.id ? 'text-blue-900 bg-blue-50 font-bold' : 'text-slate-500'}">
-          <i class="fa-solid ${i.icon} text-base mb-0.5"></i>
-          <span class="text-[10px] leading-tight truncate max-w-full px-1">${t(i.labelKey)}</span>
-        </button>
-      `).join('');
-
-      const cur = items.find(i => i.id === activeTab);
-      if (cur) document.getElementById('desktopPageTitle').textContent = t(cur.labelKey);
-    }
-
-    function switchTab(id) {
-      activeTab = id;
-      renderNav();
-      renderActiveTab();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderActiveTab() {
-      const el = document.getElementById('mainContent');
-      switch (activeTab) {
-        case 'dashboard': el.innerHTML = renderDashboard(); break;
-        case 'students': el.innerHTML = renderStudents(); break;
-        case 'attendance': el.innerHTML = renderAttendance(); break;
-        case 'fees': el.innerHTML = renderFees(); break;
-        case 'exams': el.innerHTML = renderExams(); break;
-        case 'teachers': el.innerHTML = renderTeachers(); break;
-        case 'notices': el.innerHTML = renderNotices(); break;
-        case 'settings': el.innerHTML = renderSettings(); break;
-      }
-    }
-
-    // ==================== 1) DASHBOARD ====================
-    function renderDashboard() {
-      const role = state.session.role;
-      const totalStu = state.students.length;
-      const totalTch = state.teachers.length;
-      const collected = state.fees.filter(f => f.status === 'Paid').reduce((s, f) => s + Number(f.amount), 0);
-      const pending = state.fees.filter(f => f.status === 'Pending').reduce((s, f) => s + Number(f.amount), 0);
-      const todayStr = new Date().toISOString().split('T')[0];
-      const todayAtt = state.attendance[todayStr] || {};
-      const present = Object.values(todayAtt).filter(v => v === 'P').length;
-      const attPct = totalStu ? Math.round((present / totalStu) * 100) : 0;
-
-      if (role === 'parent') {
-        const myStu = state.students.find(s => s.id === state.session.id);
-        const myFees = state.fees.filter(f => f.studentId === state.session.id);
-        const myPendingFees = myFees.filter(f => f.status === 'Pending' || f.status === 'Overdue');
-        const myExams = state.exams.filter(e => e.studentId === state.session.id);
-        return `
-          <div class="fade-in space-y-5">
-            <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-3xl p-5 text-white shadow-lg">
-              <p class="text-xs text-blue-200 font-semibold">${SCHOOL_NAME}</p>
-              <h2 class="text-xl font-black mt-1">${myStu ? myStu.name : 'Student Profile'}</h2>
-              <p class="text-xs text-blue-100 mt-1">${myStu ? `${myStu.class} • Adm No: ${myStu.admNo} • Roll #${myStu.roll}` : ''}</p>
-            </div>
-            ${myPendingFees.length > 0 ? `
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-extrabold text-amber-900"><i class="fa-solid fa-qrcode mr-1.5"></i>${myPendingFees.length} Pending Fee(s) — Online UPI Payment Available</p>
-                <p class="text-[11px] text-amber-700 mt-0.5">Scan School UPI QR code, submit 12-digit UTR & get your Fee Receipt PDF.</p>
-              </div>
-              <button onclick="openUpiPayModal('${myPendingFees[0].id}')" class="px-4 py-2.5 bg-gradient-to-r from-indigo-700 to-blue-800 hover:from-indigo-600 hover:to-blue-700 text-white rounded-xl text-xs font-bold shadow shrink-0 flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-qrcode"></i> Pay ₹${Number(myPendingFees[0].amount).toLocaleString('en-IN')} Now
-              </button>
-            </div>` : ''}
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <button onclick="switchTab('attendance')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-indigo-300 transition">
-                <i class="fa-solid fa-calendar-check text-emerald-600 text-xl mb-2"></i>
-                <div class="text-xs font-bold text-slate-800">My Attendance</div>
-              </button>
-              <button onclick="switchTab('fees')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-indigo-300 transition">
-                <i class="fa-solid fa-receipt text-blue-600 text-xl mb-2"></i>
-                <div class="text-xs font-bold text-slate-800">Fee Receipts (${myFees.length})</div>
-              </button>
-              <button onclick="switchTab('exams')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-indigo-300 transition">
-                <i class="fa-solid fa-award text-purple-600 text-xl mb-2"></i>
-                <div class="text-xs font-bold text-slate-800">Marksheets (${myExams.length})</div>
-              </button>
-              ${myStu ? `
-              <button onclick="openIdCard('${myStu.id}')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-indigo-300 transition">
-                <i class="fa-solid fa-qrcode text-indigo-600 text-xl mb-2"></i>
-                <div class="text-xs font-bold text-slate-800">QR ID Card</div>
-              </button>` : ''}
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="fade-in space-y-5">
-          <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p class="text-blue-200 text-xs font-semibold">${SCHOOL_ADDRESS}</p>
-              <h2 class="text-lg sm:text-2xl font-black mt-0.5">${SCHOOL_NAME}</h2>
-              <p class="text-blue-100 text-xs mt-1">${new Date().toDateString()} • Live Production ERP</p>
-            </div>
-            ${role === 'admin' ? `
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openStudentModal()" class="bg-white text-blue-900 px-3.5 py-2 rounded-xl text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-user-plus"></i> Add Student</button>
-              <button onclick="openFeePayModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-indian-rupee-sign"></i> Collect Fee</button>
-            </div>` : ''}
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-2"><i class="fa-solid fa-user-graduate"></i></div>
-              <p class="text-[11px] text-slate-500 font-semibold">${t('totalStudents')}</p>
-              <p class="text-2xl font-black text-slate-900 mt-0.5">${totalStu}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-              <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2"><i class="fa-solid fa-chalkboard-user"></i></div>
-              <p class="text-[11px] text-slate-500 font-semibold">${t('totalTeachers')}</p>
-              <p class="text-2xl font-black text-slate-900 mt-0.5">${totalTch}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-calendar-check"></i></div>
-              <p class="text-[11px] text-slate-500 font-semibold">${t('todayAttendance')}</p>
-              <p class="text-2xl font-black text-emerald-600 mt-0.5">${attPct}%</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-2"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-              <p class="text-[11px] text-slate-500 font-semibold">${t('feeCollected')}</p>
-              <p class="text-xl font-black text-indigo-700 mt-0.5">₹${collected.toLocaleString('en-IN')}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 col-span-2 lg:col-span-1">
-              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2"><i class="fa-solid fa-clock"></i></div>
-              <p class="text-[11px] text-slate-500 font-semibold">${t('pendingFees')}</p>
-              <p class="text-xl font-black text-rose-600 mt-0.5">₹${pending.toLocaleString('en-IN')}</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-              <h3 class="font-bold text-slate-800 mb-3 text-sm"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i> Quick Actions</h3>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="switchTab('attendance')" class="p-3 bg-emerald-50 hover:bg-emerald-100 rounded-2xl text-left transition"><i class="fa-solid fa-check-double text-emerald-600 text-lg"></i><div class="text-xs font-bold mt-1">Attendance</div></button>
-                <button onclick="switchTab('exams')" class="p-3 bg-purple-50 hover:bg-purple-100 rounded-2xl text-left transition"><i class="fa-solid fa-file-signature text-purple-600 text-lg"></i><div class="text-xs font-bold mt-1">Exam Marks</div></button>
-                <button onclick="switchTab('notices')" class="p-3 bg-amber-50 hover:bg-amber-100 rounded-2xl text-left transition"><i class="fa-solid fa-bullhorn text-amber-600 text-lg"></i><div class="text-xs font-bold mt-1">Notices</div></button>
-                ${role === 'admin' ? `<button onclick="switchTab('teachers')" class="p-3 bg-blue-50 hover:bg-blue-100 rounded-2xl text-left transition"><i class="fa-solid fa-users text-blue-700 text-lg"></i><div class="text-xs font-bold mt-1">Staff Payroll</div></button>` : ''}
-              </div>
-            </div>
-            <div class="lg:col-span-2 bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-bell text-indigo-600 mr-1.5"></i> Recent Notices & Homework</h3>
-                <button onclick="switchTab('notices')" class="text-xs font-bold text-indigo-600">View All</button>
-              </div>
-              ${state.notices.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">No notices or homework posted yet.</p>` :
-                `<div class="space-y-2">${state.notices.slice(0, 3).map(n => `
-                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${n.type === 'Homework' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-800'}">${n.type}</span>
-                      <span class="text-[10px] text-slate-400">${n.date}</span>
-                    </div>
-                    <p class="text-xs font-bold text-slate-800 mt-1">${n.title}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">${n.body}</p>
-                  </div>`).join('')}</div>`}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ==================== 2) STUDENTS MODULE ====================
-    function renderStudents() {
-      const classes = ['All', ...new Set(state.students.map(s => s.class))];
-      const list = state.students.filter(s => {
-        const mc = stuClassFilter === 'All' || s.class === stuClassFilter;
-        const q = stuSearch.toLowerCase();
-        const mq = !q || s.name.toLowerCase().includes(q) || s.admNo.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q);
-        return mc && mq;
-      });
-
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 class="text-xl font-extrabold text-slate-900">Students (${list.length})</h2>
-            <button onclick="openStudentModal()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow flex items-center justify-center gap-2">
-              <i class="fa-solid fa-user-plus"></i> Add New Student
-            </button>
-          </div>
-          <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-2">
-            <input value="${stuSearch}" oninput="stuSearch=this.value; renderActiveTab();" placeholder="Search name, admission no, roll no..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-            <select onchange="stuClassFilter=this.value; renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-              ${classes.map(c => `<option value="${c}" ${stuClassFilter === c ? 'selected' : ''}>${c === 'All' ? 'All Classes' : c}</option>`).join('')}
-            </select>
-          </div>
-          ${list.length === 0 ? `
-            <div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300">
-              <i class="fa-solid fa-user-graduate text-4xl text-slate-300 mb-3"></i>
-              <p class="font-bold text-slate-700 text-sm">No students added yet</p>
-              <p class="text-xs text-slate-400 mt-1 mb-4">Click below to add your first real student record.</p>
-              <button onclick="openStudentModal()" class="bg-blue-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold">+ Add Student</button>
-            </div>` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              ${list.map(s => `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-900 font-black flex items-center justify-center text-lg shrink-0">${s.name.charAt(0)}</div>
-                    <div class="min-w-0 flex-1">
-                      <h3 class="font-bold text-slate-900 truncate">${s.name}</h3>
-                      <p class="text-xs font-semibold text-indigo-700">${s.class} • Roll #${s.roll}</p>
-                      <p class="text-[11px] text-slate-500 mt-1">Adm: <b>${s.admNo}</b> • Fee: ₹${s.monthlyFee}/mo</p>
-                      <p class="text-[11px] text-slate-500"><i class="fa-solid fa-phone mr-1"></i>${s.phone}</p>
-                    </div>
-                  </div>
-                  <div class="flex gap-2 pt-2.5 border-t border-slate-100">
-                    <button onclick="openIdCard('${s.id}')" class="flex-1 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-xs font-bold"><i class="fa-solid fa-qrcode mr-1"></i>ID Card</button>
-                    <button onclick="openStudentModal('${s.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteStudent('${s.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash"></i></button>
-                  </div>
-                </div>`).join('')}
-            </div>`}
-        </div>
-      `;
-    }
-
-    function openStudentModal(id = null) {
-      const s = id ? state.students.find(x => x.id === id) : null;
-      document.getElementById('studentModalTitle').textContent = s ? 'Edit Student' : 'Add New Student';
-      document.getElementById('stuId').value = s?.id || '';
-      document.getElementById('stuName').value = s?.name || '';
-      document.getElementById('stuAdmNo').value = s?.admNo || '';
-      document.getElementById('stuClass').value = s?.class || 'Class 10 - A';
-      document.getElementById('stuRoll').value = s?.roll || '';
-      document.getElementById('stuFather').value = s?.father || '';
-      document.getElementById('stuMother').value = s?.mother || '';
-      document.getElementById('stuPhone').value = s?.phone || '';
-      document.getElementById('stuDob').value = s?.dob || '';
-      document.getElementById('stuAddress').value = s?.address || '';
-      document.getElementById('stuMonthlyFee').value = s?.monthlyFee ?? 1500;
-      document.getElementById('stuPassword').value = s?.password || '';
-      document.getElementById('studentModal').classList.remove('hidden');
-    }
-
-    function saveStudent(e) {
-      e.preventDefault();
-      const id = document.getElementById('stuId').value;
-      const obj = {
-        id: id || 'S' + Date.now(),
-        name: document.getElementById('stuName').value.trim(),
-        admNo: document.getElementById('stuAdmNo').value.trim(),
-        class: document.getElementById('stuClass').value,
-        roll: document.getElementById('stuRoll').value.trim(),
-        father: document.getElementById('stuFather').value.trim(),
-        mother: document.getElementById('stuMother').value.trim(),
-        phone: document.getElementById('stuPhone').value.trim(),
-        dob: document.getElementById('stuDob').value,
-        address: document.getElementById('stuAddress').value.trim(),
-        monthlyFee: Number(document.getElementById('stuMonthlyFee').value),
-        password: document.getElementById('stuPassword').value
-      };
-      if (id) {
-        const idx = state.students.findIndex(x => x.id === id);
-        if (idx > -1) state.students[idx] = obj;
-      } else {
-        state.students.unshift(obj);
-      }
-      persistAll();
-      closeModal('studentModal');
-      renderActiveTab();
-      showToast(id ? 'Student updated!' : 'Student added successfully!');
-    }
-
-    function deleteStudent(id) {
-      askConfirm('Delete Student', 'This will remove the student record permanently.', () => {
-        state.students = state.students.filter(s => s.id !== id);
-        persistAll();
-        renderActiveTab();
-        showToast('Student deleted', 'info');
-      });
-    }
-
-    function openIdCard(id) {
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById('idAvatar').textContent = s.name.charAt(0).toUpperCase();
-      document.getElementById('idName').textContent = s.name;
-      document.getElementById('idClassRoll').textContent = `${s.class} | Roll #${s.roll}`;
-      document.getElementById('idAdmNo').textContent = s.admNo;
-      document.getElementById('idFather').textContent = s.father;
-      document.getElementById('idPhone').textContent = s.phone;
-      document.getElementById('idDob').textContent = s.dob || 'N/A';
-      const qr = document.getElementById('idQrCode');
-      qr.innerHTML = '';
-      new QRCode(qr, {
-        text: `${SCHOOL_NAME}|ADM:${s.admNo}|NAME:${s.name}|CLASS:${s.class}`,
-        width: 110,
-        height: 110,
-        colorDark: '#1e3a8a',
-        colorLight: '#ffffff'
-      });
-      document.getElementById('idCardModal').classList.remove('hidden');
-    }
-
-    // ==================== 3) ATTENDANCE MODULE ====================
-    function renderAttendance() {
-      const role = state.session.role;
-      if (role === 'parent') {
-        const myId = state.session.id;
-        const entries = Object.entries(state.attendance).filter(([d, map]) => map[myId]).sort((a, b) => b[0].localeCompare(a[0]));
-        const p = entries.filter(([_, m]) => m[myId] === 'P').length;
-        const pct = entries.length ? Math.round((p / entries.length) * 100) : 0;
-        return `
-          <div class="fade-in space-y-4">
-            <h2 class="text-xl font-extrabold text-slate-900">My Attendance (${pct}%)</h2>
-            ${entries.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400">No attendance records yet.</div>` :
-              `<div class="bg-white rounded-3xl divide-y divide-slate-100 shadow-sm border border-slate-100">
-                ${entries.map(([d, m]) => `
-                  <div class="px-5 py-3 flex items-center justify-between">
-                    <span class="text-sm font-semibold text-slate-700">${d}</span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold ${m[myId] === 'P' ? 'bg-emerald-100 text-emerald-700' : m[myId] === 'A' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">
-                      ${m[myId] === 'P' ? 'Present' : m[myId] === 'A' ? 'Absent' : 'Leave'}
-                    </span>
-                  </div>`).join('')}
-              </div>`}
-          </div>`;
-      }
-
-      const classes = [...new Set(state.students.map(s => s.class))];
-      if (!attClass && classes.length > 0) attClass = classes[0];
-      const list = state.students.filter(s => s.class === attClass);
-      const dayMap = state.attendance[attDate] || {};
-      const pCount = list.filter(s => dayMap[s.id] === 'P').length;
-      const aCount = list.filter(s => dayMap[s.id] === 'A').length;
-      const lCount = list.filter(s => dayMap[s.id] === 'L').length;
-
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 class="text-xl font-extrabold text-slate-900">Daily Attendance</h2>
-            <div class="flex gap-2">
-              <select onchange="attClass=this.value; renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none">
-                ${classes.length ? classes.map(c => `<option ${attClass === c ? 'selected' : ''}>${c}</option>`).join('') : `<option>No classes</option>`}
-              </select>
-              <input type="date" value="${attDate}" onchange="attDate=this.value; renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none" />
-            </div>
-          </div>
-          ${state.students.length === 0 ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 text-xs text-slate-500">Add students first to mark daily attendance.</div>` : `
-            <div class="grid grid-cols-3 gap-3">
-              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 text-center"><div class="text-xl font-black text-emerald-700">${pCount}</div><div class="text-[11px] font-bold text-emerald-600">Present</div></div>
-              <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3 text-center"><div class="text-xl font-black text-rose-700">${aCount}</div><div class="text-[11px] font-bold text-rose-600">Absent</div></div>
-              <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3 text-center"><div class="text-xl font-black text-amber-700">${lCount}</div><div class="text-[11px] font-bold text-amber-600">Leave</div></div>
-            </div>
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 divide-y divide-slate-100">
-              ${list.map(s => {
-                const st = dayMap[s.id] || '';
-                return `
-                  <div class="p-3.5 sm:px-5 flex items-center justify-between gap-2">
-                    <div><p class="font-bold text-sm text-slate-900">${s.name}</p><p class="text-[11px] text-slate-500">Adm: ${s.admNo} • Roll #${s.roll}</p></div>
-                    <div class="flex gap-1.5">
-                      ${['P', 'A', 'L'].map(code => {
-                        const active = st === code;
-                        const cls = code === 'P' ? (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600')
-                          : code === 'A' ? (active ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600')
-                          : (active ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600');
-                        return `<button type="button" onclick="markAtt('${s.id}','${code}')" class="w-10 h-10 rounded-xl font-bold text-xs transition ${cls}">${code}</button>`;
-                      }).join('')}
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>
-            <button type="button" onclick="persistAll(); showToast('Attendance saved for ${attDate}!');" class="px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-save mr-1.5"></i> Save Attendance</button>
-          `}
-        </div>
-      `;
-    }
-
-    function markAtt(stuId, code) {
-      if (!state.attendance[attDate]) state.attendance[attDate] = {};
-      state.attendance[attDate][stuId] = code;
-      persistAll();
-      renderActiveTab();
-    }
-
-    // ==================== 4) FEES MANAGEMENT MODULE ====================
-    function renderFees() {
-      const isParent = state.session.role === 'parent';
-      const baseList = isParent ? state.fees.filter(f => f.studentId === state.session.id) : state.fees;
-      const pvCount = state.fees.filter(f => f.status === 'Pending Verification').length;
-      const list = (!isParent && feeFilterStatus !== 'All')
-        ? baseList.filter(f => f.status === feeFilterStatus)
-        : baseList;
-
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-xl font-extrabold text-slate-900">Fees & Receipts (${list.length})</h2>
-              ${!isParent && pvCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-clock mr-1"></i>${pvCount} ${t('pendingVerification')}</span>` : ''}
-            </div>
-            ${!isParent ? `<button onclick="openFeePayModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow flex items-center gap-2"><i class="fa-solid fa-plus"></i> Record Fee Payment</button>` : ''}
-          </div>
-          ${!isParent ? `
-            <div class="flex flex-wrap gap-2">
-              ${['All', 'Paid', 'Pending', 'Pending Verification'].map(st => `
-                <button type="button" onclick="feeFilterStatus='${st}'; renderActiveTab();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${feeFilterStatus === st ? 'bg-blue-900 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
-                  ${st === 'Pending Verification' ? `${st} (${pvCount})` : st}
-                </button>`).join('')}
-            </div>` : ''}
-          ${list.length === 0 ? `
-            <div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300">
-              <i class="fa-solid fa-receipt text-4xl text-slate-300 mb-3"></i>
-              <p class="font-bold text-slate-700 text-sm">No fee records found</p>
-            </div>` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${list.map(f => {
-                const s = state.students.find(x => x.id === f.studentId);
-                const waText = encodeURIComponent(`Namaste, fee reminder from ${SCHOOL_NAME} (${SCHOOL_ADDRESS}). Fee of Rs. ${f.amount} for ${s ? s.name : 'student'} (${f.month}) is ${f.status}. Receipt: ${f.receiptNo}.`);
-                const badgeCls = f.status === 'Paid'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : f.status === 'Pending Verification'
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-rose-100 text-rose-700';
-                return `
-                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 class="font-bold text-slate-900 text-sm">${s ? s.name : 'Deleted Student'}</h3>
-                        <p class="text-[11px] text-slate-500">${f.month} • ${f.mode} • ${f.receiptNo}</p>
-                      </div>
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${badgeCls}">${f.status === 'Pending Verification' ? t('pendingVerification') : f.status}</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                      <span class="text-xs text-slate-500">Amount</span>
-                      <span class="text-base font-black text-slate-900">₹${Number(f.amount).toLocaleString('en-IN')}</span>
-                    </div>
-                    ${f.utrNumber ? `
-                      <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2 text-[11px] text-slate-700 space-y-0.5">
-                        <div class="flex justify-between"><span class="text-slate-500">UTR / Ref:</span><span class="font-mono font-bold text-slate-900">${f.utrNumber}</span></div>
-                        ${f.paymentApp ? `<div class="flex justify-between"><span class="text-slate-500">App:</span><span class="font-semibold">${f.paymentApp}</span></div>` : ''}
-                        ${f.paymentDate ? `<div class="flex justify-between"><span class="text-slate-500">Paid On:</span><span class="font-semibold">${f.paymentDate}</span></div>` : ''}
-                      </div>` : ''}
-                    ${f.remarks ? `<p class="text-[11px] text-slate-500 italic">Note: ${f.remarks}</p>` : ''}
-                    <div class="flex flex-wrap gap-2">
-                      ${isParent && (f.status === 'Pending' || f.status === 'Overdue') ? `
-                        <button onclick="openUpiPayModal('${f.id}')" class="flex-1 py-2.5 bg-gradient-to-r from-indigo-700 to-blue-800 hover:from-indigo-600 hover:to-blue-700 text-white rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5">
-                          <i class="fa-solid fa-qrcode"></i> ${t('payViaUpi')}
-                        </button>` : ''}
-                      ${f.status === 'Paid' ? `
-                        <button onclick="downloadFeeReceiptPDF('${f.id}')" class="flex-1 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Receipt PDF</button>` : ''}
-                      ${f.status === 'Pending Verification' ? `
-                        <button onclick="downloadFeeReceiptPDF('${f.id}')" class="py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Slip PDF</button>` : ''}
-                      ${!isParent && f.status === 'Pending Verification' ? `
-                        <button onclick="approveUpiFee('${f.id}')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>${t('approveAndPaid')}</button>
-                        <button onclick="rejectUpiFee('${f.id}')" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i>${t('rejectPayment')}</button>` : ''}
-                      ${!isParent && s && f.status === 'Pending' ? `<a href="https://wa.me/91${s.phone}?text=${waText}" target="_blank" class="py-2 px-3 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Remind</a>` : ''}
-                      ${!isParent ? `<button onclick="deleteFee('${f.id}')" class="p-2 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>`}
-        </div>
-      `;
-    }
-
-    function openFeePayModal() {
-      if (state.students.length === 0) {
-        showToast('Please add at least one student first.', 'error');
-        return;
-      }
-      const sel = document.getElementById('feeStuSelect');
-      sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${s.class} • Adm: ${s.admNo})</option>`).join('');
-      const firstStu = state.students[0];
-      document.getElementById('feeAmount').value = firstStu.monthlyFee || 1500;
-      sel.onchange = () => {
-        const chosen = state.students.find(x => x.id === sel.value);
-        if (chosen) document.getElementById('feeAmount').value = chosen.monthlyFee || 1500;
-      };
-      document.getElementById('feeRemarks').value = '';
-      document.getElementById('feeMode').value = 'Cash';
-      document.getElementById('feeStatus').value = 'Paid';
-      document.getElementById('feePayModal').classList.remove('hidden');
-    }
-
-    function saveFeePayment(e) {
-      e.preventDefault();
-      const stuId = document.getElementById('feeStuSelect').value;
-      const status = document.getElementById('feeStatus').value;
-      const feeObj = {
-        id: 'F' + Date.now(),
-        receiptNo: 'APS-' + String(Date.now()).slice(-6),
-        studentId: stuId,
-        month: document.getElementById('feeMonth').value,
-        amount: Number(document.getElementById('feeAmount').value),
-        mode: document.getElementById('feeMode').value,
-        status: status,
-        remarks: document.getElementById('feeRemarks').value.trim(),
-        date: new Date().toISOString().split('T')[0]
-      };
-      state.fees.unshift(feeObj);
-      persistAll();
-      closeModal('feePayModal');
-      renderActiveTab();
-      showToast(status === 'Paid' ? 'Fee recorded & receipt ready!' : 'Pending fee record created!');
-      if (status === 'Paid') {
-        downloadFeeReceiptPDF(feeObj.id);
-      }
-    }
-
-    function deleteFee(id) {
-      askConfirm('Delete Fee Record', 'This will permanently remove this fee entry.', () => {
-        state.fees = state.fees.filter(f => f.id !== id);
-        persistAll();
-        renderActiveTab();
-        showToast('Fee record deleted', 'info');
-      });
-    }
-
-    // ==================== PARENT ONLINE UPI PAYMENT FLOW ====================
-    function openUpiPayModal(feeId) {
-      const f = state.fees.find(x => x.id === feeId);
-      const s = f ? state.students.find(x => x.id === f.studentId) : null;
-      if (!f || !s) return;
-
-      const body = document.getElementById('upiModalBody');
-      const upiId = (state.settings?.upiId || '').trim();
-      const payeeName = (state.settings?.payeeName || SCHOOL_NAME).trim();
-      const notePrefix = (state.settings?.notePrefix || 'Fee Payment').trim();
-
-      if (!upiId) {
-        body.innerHTML = `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center space-y-2">
-            <i class="fa-solid fa-triangle-exclamation text-3xl text-amber-500"></i>
-            <p class="text-xs font-semibold text-amber-900 leading-relaxed">${t('upiNotConfigured')}</p>
-          </div>
-          <button type="button" onclick="closeModal('upiPayModal')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Close</button>
-        `;
-        document.getElementById('upiPayModal').classList.remove('hidden');
-        return;
-      }
-
-      const txnNote = `${notePrefix} ${s.roll} ${f.month}`.trim();
-      const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(Number(f.amount).toFixed(2))}&cu=INR&tn=${encodeURIComponent(txnNote)}`;
-      const todayIso = new Date().toISOString().split('T')[0];
-
-      body.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1">
-          <div class="flex justify-between"><span class="text-slate-500">Student:</span><span class="font-bold text-slate-900">${s.name}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Class / Roll:</span><span class="font-semibold">${s.class} • Roll #${s.roll}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Fee Month:</span><span class="font-semibold">${f.month}</span></div>
-          <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm"><span class="font-bold text-slate-700">Payable Amount:</span><span class="font-black text-emerald-700">₹${Number(f.amount).toLocaleString('en-IN')}</span></div>
-        </div>
-
-        <div class="flex flex-col items-center bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <div id="upiQrBox" class="p-2 bg-white rounded-xl border border-slate-100"></div>
-          <div class="mt-2.5 flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl max-w-full">
-            <span class="text-xs font-mono font-bold text-slate-800 truncate">${upiId}</span>
-            <button type="button" onclick="copyUpiId('${upiId}')" class="text-indigo-700 hover:text-indigo-900 text-xs font-bold shrink-0" title="${t('copyUpiId')}">
-              <i class="fa-regular fa-copy"></i> ${t('copyUpiId')}
-            </button>
-          </div>
-          <a href="${upiLink}" class="w-full mt-3 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold shadow flex items-center justify-center gap-2">
-            <i class="fa-solid fa-mobile-screen-button"></i> ${t('openUpiApp')}
-          </a>
-        </div>
-
-        <form onsubmit="submitUpiPayment(event, '${f.id}')" class="space-y-3 pt-2 border-t border-slate-100">
-          <div>
-            <label class="text-xs font-semibold text-slate-700">${t('utrLabel')}</label>
-            <input id="upiUtrInput" required minlength="12" maxlength="12" pattern="\\d{12}" placeholder="Enter 12-digit UTR number" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 font-mono text-sm outline-none focus:border-indigo-600" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="text-xs font-semibold text-slate-700">${t('paymentAppLabel')}</label>
-              <select id="upiAppInput" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-                <option>Google Pay</option>
-                <option>PhonePe</option>
-                <option>Paytm</option>
-                <option>BHIM</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-700">${t('paymentDateLabel')}</label>
-              <input id="upiDateInput" type="date" value="${todayIso}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-md">
-            <i class="fa-solid fa-paper-plane mr-1.5"></i> ${t('submitUpiPayment')}
-          </button>
-        </form>
-      `;
-
-      document.getElementById('upiPayModal').classList.remove('hidden');
-      const qrBox = document.getElementById('upiQrBox');
-      qrBox.innerHTML = '';
-      new QRCode(qrBox, {
-        text: upiLink,
-        width: 170,
-        height: 170,
-        colorDark: '#1e3a8a',
-        colorLight: '#ffffff'
-      });
-    }
-
-    function copyUpiId(upiId) {
-      const ta = document.createElement('textarea');
-      ta.value = upiId;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      showToast(t('upiCopied'));
-    }
-
-    function submitUpiPayment(e, feeId) {
-      e.preventDefault();
-      const idx = state.fees.findIndex(x => x.id === feeId);
-      if (idx === -1) return;
-      state.fees[idx].status = 'Pending Verification';
-      state.fees[idx].mode = 'UPI Online';
-      state.fees[idx].utrNumber = document.getElementById('upiUtrInput').value.trim();
-      state.fees[idx].paymentApp = document.getElementById('upiAppInput').value;
-      state.fees[idx].paymentDate = document.getElementById('upiDateInput').value;
-      persistAll();
-      closeModal('upiPayModal');
-      renderActiveTab();
-      downloadFeeReceiptPDF(feeId);
-      showToast('Payment submitted! Fee Receipt Slip PDF downloaded. Admin will verify soon.');
-    }
-
-    function approveUpiFee(feeId) {
-      const idx = state.fees.findIndex(x => x.id === feeId);
-      if (idx === -1) return;
-      state.fees[idx].status = 'Paid';
-      state.fees[idx].verifiedAt = new Date().toLocaleString('en-IN');
-      persistAll();
-      renderActiveTab();
-      showToast('UPI Payment approved & marked Paid!');
-    }
-
-    function rejectUpiFee(feeId) {
-      askConfirm('Reject UPI Payment', 'Revert this fee back to Pending so the parent can re-submit the correct UTR?', () => {
-        const idx = state.fees.findIndex(x => x.id === feeId);
-        if (idx === -1) return;
-        state.fees[idx].status = 'Pending';
-        state.fees[idx].remarks = 'UTR rejected by Admin. Please re-submit valid UTR.';
-        persistAll();
-        renderActiveTab();
-        showToast('Payment reverted to Pending.', 'info');
-      });
-    }
-
-    function downloadFeeReceiptPDF(feeId) {
-      const f = state.fees.find(x => x.id === feeId);
-      const s = f ? state.students.find(x => x.id === f.studentId) : null;
-      if (!f) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFillColor(30, 58, 138);
-      doc.rect(0, 0, 210, 36, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(18);
-      doc.text(SCHOOL_NAME, 105, 16, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(`${SCHOOL_ADDRESS} | OFFICIAL FEE RECEIPT`, 105, 26, { align: 'center' });
-
-      doc.setTextColor(15, 23, 42);
-      doc.setFontSize(12);
-      doc.text(`Receipt No: ${f.receiptNo}`, 20, 52);
-      doc.text(`Date: ${f.date}`, 145, 52);
-      doc.rect(20, 60, 170, 54);
-      doc.text(`Student Name: ${s ? s.name : 'N/A'}`, 28, 72);
-      doc.text(`Adm No: ${s ? s.admNo : 'N/A'}`, 125, 72);
-      doc.text(`Class: ${s ? s.class : 'N/A'}`, 28, 84);
-      doc.text(`Father's Name: ${s ? s.father : 'N/A'}`, 125, 84);
-      doc.text(`Fee Month: ${f.month}`, 28, 96);
-      doc.text(`Payment Mode: ${f.mode}`, 125, 96);
-      if (f.utrNumber) {
-        doc.text(`UTR / Ref No: ${f.utrNumber}`, 28, 108);
-        if (f.paymentApp) doc.text(`UPI App: ${f.paymentApp}`, 125, 108);
-      }
-
-      doc.setFillColor(241, 245, 249);
-      doc.rect(20, 126, 170, 24, 'F');
-      doc.setFontSize(14);
-      doc.text(`Amount: Rs. ${f.amount}  (${f.status})`, 28, 142);
-      if (f.remarks) {
-        doc.setFontSize(10);
-        doc.text(`Remarks: ${f.remarks}`, 20, 164);
-      }
-      doc.setFontSize(10);
-      doc.text('Authorized Signatory', 145, 190);
-      doc.save(`APS_Fee_${f.receiptNo}.pdf`);
-    }
-
-    // ==================== 5) EXAMS & MARKSHEET MODULE ====================
-    function renderExams() {
-      const isParent = state.session.role === 'parent';
-      const list = isParent ? state.exams.filter(e => e.studentId === state.session.id) : state.exams;
-
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-extrabold text-slate-900">Exams & Report Cards</h2>
-            ${!isParent ? `<button onclick="openExamModal()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-plus mr-1"></i> Enter Marks</button>` : ''}
-          </div>
-          ${list.length === 0 ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 text-xs text-slate-500">No exam marksheets recorded yet.</div>` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${list.map(e => {
-                const s = state.students.find(x => x.id === e.studentId);
-                return `
-                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-                    <div class="flex items-start justify-between">
-                      <div>
-                        <h3 class="font-bold text-slate-900">${s ? s.name : 'Student'}</h3>
-                        <p class="text-xs text-indigo-700 font-semibold">${e.term} • ${s ? s.class : ''}</p>
-                      </div>
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${e.result === 'PASS' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${e.result}</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-xl text-xs">
-                      <div><div class="text-slate-400">Total</div><div class="font-bold">${e.total}/500</div></div>
-                      <div><div class="text-slate-400">Percent</div><div class="font-bold">${e.pct}%</div></div>
-                      <div><div class="text-slate-400">Grade</div><div class="font-bold text-blue-900">${e.grade}</div></div>
-                    </div>
-                    <div class="flex gap-2">
-                      <button onclick="downloadMarksheetPDF('${e.id}')" class="flex-1 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Marksheet PDF</button>
-                      ${!isParent ? `<button onclick="deleteExam('${e.id}')" class="p-2 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>`}
-        </div>
-      `;
-    }
-
-    function openExamModal() {
-      if (state.students.length === 0) {
-        showToast('Please add students first.', 'error');
-        return;
-      }
-      document.getElementById('exStuSelect').innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${s.class})</option>`).join('');
-      document.getElementById('examModal').classList.remove('hidden');
-    }
-
-    function saveExamMarks(e) {
-      e.preventDefault();
-      const marks = {
-        English: Number(document.getElementById('exEnglish').value),
-        Hindi: Number(document.getElementById('exHindi').value),
-        Mathematics: Number(document.getElementById('exMath').value),
-        Science: Number(document.getElementById('exScience').value),
-        'Social Science': Number(document.getElementById('exSST').value)
-      };
-      const total = Object.values(marks).reduce((a, b) => a + b, 0);
-      const pct = Number((total / 500 * 100).toFixed(1));
-      const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 33 ? 'D' : 'F';
-      const result = Object.values(marks).every(m => m >= 33) ? 'PASS' : 'FAIL';
-
-      state.exams.unshift({
-        id: 'E' + Date.now(),
-        studentId: document.getElementById('exStuSelect').value,
-        term: document.getElementById('exTerm').value,
-        marks, total, pct, grade, result
-      });
-      persistAll();
-      closeModal('examModal');
-      renderActiveTab();
-      showToast('Exam marks saved!');
-    }
-
-    function deleteExam(id) {
-      askConfirm('Delete Marksheet', 'Remove this exam record?', () => {
-        state.exams = state.exams.filter(e => e.id !== id);
-        persistAll();
-        renderActiveTab();
-      });
-    }
-
-    function downloadMarksheetPDF(id) {
-      const ex = state.exams.find(x => x.id === id);
-      const s = ex ? state.students.find(x => x.id === ex.studentId) : null;
-      if (!ex) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFillColor(30, 58, 138);
-      doc.rect(0, 0, 210, 36, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(18);
-      doc.text(SCHOOL_NAME, 105, 16, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(`${SCHOOL_ADDRESS} | REPORT CARD (${ex.term})`, 105, 26, { align: 'center' });
-
-      doc.setTextColor(15, 23, 42);
-      doc.setFontSize(12);
-      doc.text(`Student: ${s ? s.name : 'N/A'}`, 20, 52);
-      doc.text(`Class: ${s ? s.class : 'N/A'}`, 130, 52);
-      doc.text(`Father: ${s ? s.father : 'N/A'}`, 20, 62);
-      doc.text(`Adm No: ${s ? s.admNo : 'N/A'}`, 130, 62);
-
-      let y = 82;
-      doc.setFillColor(226, 232, 240);
-      doc.rect(20, y - 7, 170, 10, 'F');
-      doc.text('Subject', 28, y);
-      doc.text('Max', 105, y);
-      doc.text('Obtained', 148, y);
-
-      Object.entries(ex.marks).forEach(([sub, val]) => {
-        y += 12;
-        doc.text(sub, 28, y);
-        doc.text('100', 105, y);
-        doc.text(String(val), 152, y);
-      });
-
-      y += 18;
-      doc.setFillColor(239, 246, 255);
-      doc.rect(20, y - 8, 170, 16, 'F');
-      doc.text(`Total: ${ex.total}/500`, 28, y + 2);
-      doc.text(`Percent: ${ex.pct}%`, 85, y + 2);
-      doc.text(`Grade: ${ex.grade} (${ex.result})`, 135, y + 2);
-      doc.save(`APS_Marksheet_${ex.term.replace(/\s+/g, '_')}.pdf`);
-    }
-
-    // ==================== 6) TEACHERS & PAYROLL MODULE ====================
-    function renderTeachers() {
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-extrabold text-slate-900">Teachers & Payroll (${state.teachers.length})</h2>
-            <button onclick="openTeacherModal()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-plus mr-1"></i> Add Teacher</button>
-          </div>
-          ${state.teachers.length === 0 ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 text-xs text-slate-500">No teachers added yet. Add teachers here to enable Teacher Portal login & payroll.</div>` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              ${state.teachers.map(tch => {
-                const earnedBasic = Math.round((Number(tch.basic) / 30) * Number(tch.days || 30));
-                const net = Math.max(0, earnedBasic + Number(tch.hra || 0) - Number(tch.ded || 0));
-                return `
-                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-                    <div>
-                      <h3 class="font-bold text-slate-900">${tch.name}</h3>
-                      <p class="text-xs text-indigo-700 font-semibold">${tch.subject} • ${tch.empId}</p>
-                      <p class="text-[11px] text-slate-500 mt-0.5">${tch.email} • ${tch.phone}</p>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl text-xs space-y-1">
-                      <div class="flex justify-between"><span>Basic (${tch.days}/30d)</span><span class="font-semibold">₹${earnedBasic.toLocaleString('en-IN')}</span></div>
-                      <div class="flex justify-between"><span>HRA / Allowance</span><span class="font-semibold text-emerald-600">+₹${Number(tch.hra || 0).toLocaleString('en-IN')}</span></div>
-                      <div class="flex justify-between"><span>Deductions / PF</span><span class="font-semibold text-rose-600">-₹${Number(tch.ded || 0).toLocaleString('en-IN')}</span></div>
-                      <div class="flex justify-between pt-1.5 border-t border-slate-200 font-black"><span>Net Pay</span><span class="text-blue-900">₹${net.toLocaleString('en-IN')}</span></div>
-                    </div>
-                    <div class="flex gap-2">
-                      <button onclick="downloadSalarySlipPDF('${tch.id}')" class="flex-1 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Salary Slip</button>
-                      <button onclick="openTeacherModal('${tch.id}')" class="p-2 bg-slate-100 text-slate-700 rounded-xl text-xs"><i class="fa-solid fa-pen"></i></button>
-                      <button onclick="deleteTeacher('${tch.id}')" class="p-2 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>`}
-        </div>
-      `;
-    }
-
-    function openTeacherModal(id = null) {
-      const tch = id ? state.teachers.find(x => x.id === id) : null;
-      document.getElementById('teacherModalTitle').textContent = tch ? 'Edit Teacher' : 'Add Teacher';
-      document.getElementById('tchId').value = tch?.id || '';
-      document.getElementById('tchName').value = tch?.name || '';
-      document.getElementById('tchEmpId').value = tch?.empId || '';
-      document.getElementById('tchEmail').value = tch?.email || '';
-      document.getElementById('tchPassword').value = tch?.password || '';
-      document.getElementById('tchSubject').value = tch?.subject || '';
-      document.getElementById('tchPhone').value = tch?.phone || '';
-      document.getElementById('tchBasic').value = tch?.basic ?? 20000;
-      document.getElementById('tchHra').value = tch?.hra ?? 0;
-      document.getElementById('tchDed').value = tch?.ded ?? 0;
-      document.getElementById('tchDays').value = tch?.days ?? 30;
-      document.getElementById('teacherModal').classList.remove('hidden');
-    }
-
-    function saveTeacher(e) {
-      e.preventDefault();
-      const id = document.getElementById('tchId').value;
-      const obj = {
-        id: id || 'T' + Date.now(),
-        name: document.getElementById('tchName').value.trim(),
-        empId: document.getElementById('tchEmpId').value.trim(),
-        email: document.getElementById('tchEmail').value.trim(),
-        password: document.getElementById('tchPassword').value,
-        subject: document.getElementById('tchSubject').value.trim(),
-        phone: document.getElementById('tchPhone').value.trim(),
-        basic: Number(document.getElementById('tchBasic').value),
-        hra: Number(document.getElementById('tchHra').value),
-        ded: Number(document.getElementById('tchDed').value),
-        days: Number(document.getElementById('tchDays').value)
-      };
-      if (id) {
-        const idx = state.teachers.findIndex(x => x.id === id);
-        if (idx > -1) state.teachers[idx] = obj;
-      } else {
-        state.teachers.unshift(obj);
-      }
-      persistAll();
-      closeModal('teacherModal');
-      renderActiveTab();
-      showToast('Teacher saved!');
-    }
-
-    function deleteTeacher(id) {
-      askConfirm('Delete Teacher', 'Remove this staff record?', () => {
-        state.teachers = state.teachers.filter(t => t.id !== id);
-        persistAll();
-        renderActiveTab();
-      });
-    }
-
-    function downloadSalarySlipPDF(id) {
-      const tch = state.teachers.find(x => x.id === id);
-      if (!tch) return;
-      const earnedBasic = Math.round((Number(tch.basic) / 30) * Number(tch.days || 30));
-      const net = Math.max(0, earnedBasic + Number(tch.hra || 0) - Number(tch.ded || 0));
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFillColor(30, 58, 138);
-      doc.rect(0, 0, 210, 34, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(17);
-      doc.text(SCHOOL_NAME, 105, 15, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(`${SCHOOL_ADDRESS} | SALARY SLIP`, 105, 25, { align: 'center' });
-
-      doc.setTextColor(15, 23, 42);
-      doc.setFontSize(12);
-      doc.text(`Employee: ${tch.name}`, 20, 52);
-      doc.text(`Emp ID: ${tch.empId}`, 130, 52);
-      doc.text(`Subject: ${tch.subject}`, 20, 62);
-      doc.text(`Paid Days: ${tch.days} / 30`, 130, 62);
-      doc.text(`Earned Basic: Rs. ${earnedBasic}`, 20, 82);
-      doc.text(`HRA / Allowances: + Rs. ${tch.hra}`, 20, 92);
-      doc.text(`Deductions / PF: - Rs. ${tch.ded}`, 20, 102);
-      doc.setFontSize(14);
-      doc.text(`Net Payable Salary: Rs. ${net}`, 20, 120);
-      doc.save(`APS_Salary_${tch.name.replace(/\s+/g, '_')}.pdf`);
-    }
-
-    // ==================== 7) NOTICES & HOMEWORK MODULE ====================
-    function renderNotices() {
-      const canPost = state.session.role !== 'parent';
-      return `
-        <div class="fade-in space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-extrabold text-slate-900">Notices & Homework</h2>
-            ${canPost ? `<button onclick="document.getElementById('noticeModal').classList.remove('hidden')" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-plus mr-1"></i> Post</button>` : ''}
-          </div>
-          ${state.notices.length === 0 ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 text-xs text-slate-500">No notices or homework posted yet.</div>` : `
-            <div class="space-y-3">
-              ${state.notices.map(n => `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                  <div class="flex items-center justify-between mb-1.5">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${n.type === 'Homework' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-900'}">${n.type}</span>
-                      <span class="text-xs font-semibold text-slate-500">${n.class}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <span class="text-[11px] text-slate-400">${n.date}</span>
-                      ${canPost ? `<button onclick="deleteNotice('${n.id}')" class="text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                  </div>
-                  <h3 class="font-bold text-slate-900 text-sm">${n.title}</h3>
-                  <p class="text-xs text-slate-600 mt-1">${n.body}</p>
-                </div>`).join('')}
-            </div>`}
-        </div>
-      `;
-    }
-
-    function saveNotice(e) {
-      e.preventDefault();
-      state.notices.unshift({
-        id: 'N' + Date.now(),
-        type: document.getElementById('ntcType').value,
-        class: document.getElementById('ntcClass').value,
-        title: document.getElementById('ntcTitle').value.trim(),
-        body: document.getElementById('ntcBody').value.trim(),
-        date: new Date().toISOString().split('T')[0]
-      });
-      persistAll();
-      closeModal('noticeModal');
-      renderActiveTab();
-      showToast('Published successfully!');
-    }
-
-    function deleteNotice(id) {
-      askConfirm('Delete Notice', 'Remove this notice permanently?', () => {
-        state.notices = state.notices.filter(n => n.id !== id);
-        persistAll();
-        renderActiveTab();
-      });
-    }
-
-    // ==================== 8) SETTINGS & JSON BACKUP ====================
-    function renderSettings() {
-      const cfg = state.settings || { upiId: '', payeeName: SCHOOL_NAME, notePrefix: 'Fee Payment' };
-      return `
-        <div class="fade-in space-y-4">
-          <h2 class="text-xl font-extrabold text-slate-900">Settings & Data Backup</h2>
-
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-qrcode"></i></div>
-              <div>
-                <h3 class="font-bold text-slate-900 text-sm">${t('upiSettingsTitle')}</h3>
-                <p class="text-[11px] text-slate-500">Configure the school UPI ID used in the Parent Portal.</p>
-              </div>
-            </div>
-            <form onsubmit="saveUpiSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="text-xs font-semibold text-slate-600">${t('schoolUpiIdLabel')}</label>
-                <input id="setUpiId" value="${cfg.upiId || ''}" placeholder="arjunpublicschool@upi" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 font-mono text-sm outline-none focus:border-indigo-600" />
-              </div>
-              <div>
-                <label class="text-xs font-semibold text-slate-600">${t('payeeNameLabel')}</label>
-                <input id="setPayeeName" value="${cfg.payeeName || SCHOOL_NAME}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="text-xs font-semibold text-slate-600">${t('notePrefixLabel')}</label>
-                <input id="setNotePrefix" value="${cfg.notePrefix || 'Fee Payment'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-600" />
-              </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold shadow">
-                  <i class="fa-solid fa-save mr-1.5"></i> ${t('saveUpiSettings')}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-            <div>
-              <h3 class="font-bold text-slate-900 text-sm">School Profile</h3>
-              <p class="text-xs text-slate-600 mt-1"><b>${SCHOOL_NAME}</b> — ${SCHOOL_ADDRESS}</p>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
-              <button onclick="exportBackupJSON()" class="px-4 py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-download"></i> Export Full Backup (JSON)</button>
-              <label class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-upload"></i> Import Backup (JSON)
-                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-            <h3 class="font-bold text-slate-900 text-sm mb-1">Firebase Firestore Cloud Sync</h3>
-            <p class="text-xs text-slate-500">To enable live multi-device cloud sync, paste your Firebase keys into <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px]">FIREBASE_CONFIG_PLACEHOLDER</code> inside this file.</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function saveUpiSettings(e) {
-      e.preventDefault();
-      state.settings = {
-        upiId: document.getElementById('setUpiId').value.trim(),
-        payeeName: document.getElementById('setPayeeName').value.trim() || SCHOOL_NAME,
-        notePrefix: document.getElementById('setNotePrefix').value.trim() || 'Fee Payment'
-      };
-      persistAll();
-      showToast('UPI Payment Settings saved!');
-    }
-
-    function exportBackupJSON() {
-      const data = {
-        students: state.students,
-        teachers: state.teachers,
-        attendance: state.attendance,
-        fees: state.fees,
-        exams: state.exams,
-        notices: state.notices,
-        settings: state.settings
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `APS_ERP_Backup_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      showToast('Backup JSON downloaded!');
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.students)) state.students = parsed.students;
-          if (Array.isArray(parsed.teachers)) state.teachers = parsed.teachers;
-          if (parsed.attendance && typeof parsed.attendance === 'object') state.attendance = parsed.attendance;
-          if (Array.isArray(parsed.fees)) state.fees = parsed.fees;
-          if (Array.isArray(parsed.exams)) state.exams = parsed.exams;
-          if (Array.isArray(parsed.notices)) state.notices = parsed.notices;
-          if (parsed.settings && typeof parsed.settings === 'object') state.settings = parsed.settings;
-          persistAll();
-          renderActiveTab();
-          showToast('Backup restored successfully!');
-        } catch (err) {
-          showToast('Invalid JSON backup file.', 'error');
-        }
-      };
-      reader.readAsText(file);
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
 
-    // Boot Application
+    const NAV = [
+      { id: 'dashboard', icon: 'fa-chart-pie', label: 'dashboard' },
+      { id: 'patients', icon: 'fa-hospital-user', label: 'patients' },
+      { id: 'doctors', icon: 'fa-user-doctor', label: 'doctors' },
+      { id: 'appointments', icon: 'fa-calendar-check', label: 'appointments' },
+      { id: 'beds', icon: 'fa-bed-pulse', label: 'beds' },
+      { id: 'billing', icon: 'fa-file-invoice-dollar', label: 'billing' }
+    ];
+
+    function renderNav() {
+      document.getElementById('sidebarNav').innerHTML = NAV.map(n => `
+        <button type="button" onclick="switchTab('${n.id}')" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-3 transition ${activeTab === n.id ? 'bg-white text-teal-900 shadow' : 'text-teal-100 hover:bg-white/10'}">
+          <i class="fa-solid ${n.icon} w-4 text-center"></i><span>${t(n.label)}</span>
+        </button>`).join('');
+
+      document.getElementById('mobileNav').innerHTML = NAV.slice(0, 5).map(n => `
+        <button type="button" onclick="switchTab('${n.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl ${activeTab === n.id ? 'text-teal-800 bg-teal-50 font-bold' : 'text-slate-500'}">
+          <i class="fa-solid ${n.icon} text-base mb-0.5"></i>
+          <span class="text-[10px] truncate max-w-full px-1">${t(n.label)}</span>
+        </button>`).join('');
+
+      const cur = NAV.find(n => n.id === activeTab);
+      if (cur) document.getElementById('pageTitle').textContent = t(cur.label);
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      renderNav();
+      renderTab();
+    }
+
+    function renderTab() {
+      const el = document.getElementById('mainContent');
+      if (activeTab === 'dashboard') el.innerHTML = viewDashboard();
+      if (activeTab === 'patients') el.innerHTML = viewPatients();
+      if (activeTab === 'doctors') el.innerHTML = viewDoctors();
+      if (activeTab === 'appointments') el.innerHTML = viewAppts();
+      if (activeTab === 'beds') el.innerHTML = viewBeds();
+      if (activeTab === 'billing') el.innerHTML = viewBilling();
+    }
+
+    function viewDashboard() {
+      const revenue = state.bills.filter(b => b.status === 'Paid').reduce((s, b) => s + Number(b.total), 0);
+      const availBeds = state.beds.filter(b => b.status === 'Available').length;
+      return `
+        <div class="fade-in space-y-5">
+          <div class="bg-gradient-to-r from-teal-800 to-cyan-800 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black">${HOSPITAL_NAME}</h2>
+              <p class="text-teal-100 text-xs mt-1">${new Date().toDateString()} • Active Operator: <b>${state.activeStaff.name} (${state.activeStaff.id})</b></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openModal('patientModal')" class="bg-white text-teal-900 px-3.5 py-2 rounded-xl text-xs font-bold shadow">+ Patient</button>
+              <button type="button" onclick="openBillModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow">+ Create Bill</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"><p class="text-xs text-slate-500 font-semibold">Total Patients</p><p class="text-2xl font-black text-slate-900 mt-1">${state.patients.length}</p></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"><p class="text-xs text-slate-500 font-semibold">Doctors</p><p class="text-2xl font-black text-teal-700 mt-1">${state.doctors.length}</p></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"><p class="text-xs text-slate-500 font-semibold">Available Beds</p><p class="text-2xl font-black text-emerald-600 mt-1">${availBeds}/${state.beds.length}</p></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"><p class="text-xs text-slate-500 font-semibold">Revenue Collected</p><p class="text-xl font-black text-indigo-700 mt-1">₹${revenue.toLocaleString('en-IN')}</p></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewPatients() {
+      return `
+        <div class="fade-in space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('patients')} (${state.patients.length})</h2>
+            <button type="button" onclick="openModal('patientModal')" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">+ Add Patient</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${state.patients.map(p => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-slate-900">${p.name}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.type === 'IPD' ? 'bg-rose-100 text-rose-700' : 'bg-teal-100 text-teal-800'}">${p.type}</span>
+                </div>
+                <p class="text-xs text-slate-500">${p.age} yrs • ${p.gender} • Blood: <b>${p.blood}</b></p>
+                <p class="text-xs text-slate-600"><i class="fa-solid fa-phone mr-1"></i>${p.phone}</p>
+                ${p.issue ? `<p class="text-[11px] text-slate-500 italic">${p.issue}</p>` : ''}
+                ${p.updatedBy ? `<p class="text-[10px] text-slate-400 pt-1 border-t border-slate-100">By: ${p.updatedBy.name} (${p.updatedBy.id}) • ${p.updatedBy.system}</p>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function savePatient(e) {
+      e.preventDefault();
+      state.patients.unshift({
+        id: 'P' + Date.now(),
+        name: document.getElementById('ptName').value.trim(),
+        age: Number(document.getElementById('ptAge').value),
+        gender: document.getElementById('ptGender').value,
+        phone: document.getElementById('ptPhone').value.trim(),
+        blood: document.getElementById('ptBlood').value,
+        type: document.getElementById('ptType').value,
+        issue: document.getElementById('ptIssue').value.trim(),
+        updatedBy: getAuditMeta()
+      });
+      persist();
+      closeModal('patientModal');
+      renderTab();
+      showToast('Patient registered!');
+    }
+
+    function viewDoctors() {
+      return `
+        <div class="fade-in space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('doctors')} (${state.doctors.length})</h2>
+            <button type="button" onclick="openModal('doctorModal')" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">+ Add Doctor</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${state.doctors.map(d => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-1.5">
+                <h3 class="font-bold text-slate-900">${d.name}</h3>
+                <p class="text-xs font-semibold text-teal-700">${d.spec}</p>
+                <p class="text-xs text-slate-500"><i class="fa-solid fa-phone mr-1"></i>${d.phone} • Fee: <b>₹${d.fee}</b></p>
+                ${d.updatedBy ? `<p class="text-[10px] text-slate-400 pt-1 border-t border-slate-100">By: ${d.updatedBy.name} (${d.updatedBy.id}) • ${d.updatedBy.system}</p>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveDoctor(e) {
+      e.preventDefault();
+      state.doctors.unshift({
+        id: 'D' + Date.now(),
+        name: document.getElementById('drName').value.trim(),
+        spec: document.getElementById('drSpec').value.trim(),
+        phone: document.getElementById('drPhone').value.trim(),
+        fee: Number(document.getElementById('drFee').value),
+        updatedBy: getAuditMeta()
+      });
+      persist();
+      closeModal('doctorModal');
+      renderTab();
+      showToast('Doctor added!');
+    }
+
+    function openApptModal() {
+      document.getElementById('apPt').innerHTML = state.patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      document.getElementById('apDr').innerHTML = state.doctors.map(d => `<option value="${d.id}">${d.name} (${d.spec})</option>`).join('');
+      document.getElementById('apDate').value = new Date().toISOString().split('T')[0];
+      openModal('apptModal');
+    }
+
+    function viewAppts() {
+      return `
+        <div class="fade-in space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('appointments')} (${state.appointments.length})</h2>
+            <button type="button" onclick="openApptModal()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">+ Book OPD</button>
+          </div>
+          ${state.appointments.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400">No appointments booked yet.</div>` : `
+            <div class="space-y-2.5">
+              ${state.appointments.map(a => {
+                const p = state.patients.find(x => x.id === a.patientId);
+                const d = state.doctors.find(x => x.id === a.doctorId);
+                return `
+                  <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                      <p class="font-bold text-sm text-slate-900">${p ? p.name : 'Patient'} <span class="text-xs font-normal text-slate-500">with</span> ${d ? d.name : 'Doctor'}</p>
+                      <p class="text-xs text-slate-500">${a.date} • ${a.time}</p>
+                      ${a.updatedBy ? `<p class="text-[10px] text-slate-400 mt-0.5">By: ${a.updatedBy.name} (${a.updatedBy.id}) • ${a.updatedBy.system}</p>` : ''}
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">${a.status}</span>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>
+      `;
+    }
+
+    function saveAppt(e) {
+      e.preventDefault();
+      state.appointments.unshift({
+        id: 'A' + Date.now(),
+        patientId: document.getElementById('apPt').value,
+        doctorId: document.getElementById('apDr').value,
+        date: document.getElementById('apDate').value,
+        time: document.getElementById('apTime').value,
+        status: 'Scheduled',
+        updatedBy: getAuditMeta()
+      });
+      persist();
+      closeModal('apptModal');
+      renderTab();
+      showToast('Appointment booked!');
+    }
+
+    function viewBeds() {
+      return `
+        <div class="fade-in space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">${t('beds')}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${state.beds.map(b => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-slate-900">${b.room}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${b.status}</span>
+                </div>
+                <p class="text-xs text-slate-500">${b.ward}</p>
+                ${b.patientName ? `<p class="text-xs font-semibold text-slate-700">${b.patientName}</p>` : ''}
+                ${b.updatedBy ? `<p class="text-[10px] text-slate-400">Updated by: ${b.updatedBy.name} (${b.updatedBy.id})</p>` : ''}
+                <button type="button" onclick="toggleBed('${b.id}')" class="w-full py-2 rounded-xl text-xs font-bold ${b.status === 'Available' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                  ${b.status === 'Available' ? 'Mark Occupied' : 'Mark Available'}
+                </button>
+              </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBed(id) {
+      const b = state.beds.find(x => x.id === id);
+      if (!b) return;
+      b.status = b.status === 'Available' ? 'Occupied' : 'Available';
+      b.patientName = b.status === 'Available' ? '' : 'Assigned Patient';
+      b.updatedBy = getAuditMeta();
+      persist();
+      renderTab();
+    }
+
+    function openBillModal() {
+      document.getElementById('blPt').innerHTML = state.patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      openModal('billModal');
+    }
+
+    function viewBilling() {
+      return `
+        <div class="fade-in space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('billing')} (${state.bills.length})</h2>
+            <button type="button" onclick="openBillModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">+ Create Bill</button>
+          </div>
+          ${state.bills.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400">No invoices generated yet.</div>` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${state.bills.map(b => {
+                const p = state.patients.find(x => x.id === b.patientId);
+                return `
+                  <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <h3 class="font-bold text-slate-900 text-sm">${p ? p.name : 'Patient'}</h3>
+                        <p class="text-[11px] text-slate-500">${b.invNo} • ${b.date}</p>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${b.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span>
+                    </div>
+                    <p class="text-lg font-black text-slate-900">₹${Number(b.total).toLocaleString('en-IN')}</p>
+                    ${b.updatedBy ? `<p class="text-[10px] text-slate-400">By: ${b.updatedBy.name} (${b.updatedBy.id}) • ${b.updatedBy.system}</p>` : ''}
+                    <button type="button" onclick="downloadBillPDF('${b.id}')" class="w-full py-2 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-xl text-xs font-bold">
+                      <i class="fa-solid fa-file-pdf mr-1"></i>Download Invoice PDF
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>
+      `;
+    }
+
+    function saveBill(e) {
+      e.preventDefault();
+      const opd = Number(document.getElementById('blOpd').value || 0);
+      const room = Number(document.getElementById('blRoom').value || 0);
+      const med = Number(document.getElementById('blMed').value || 0);
+      const bill = {
+        id: 'B' + Date.now(),
+        invNo: 'HMS-' + String(Date.now()).slice(-4),
+        patientId: document.getElementById('blPt').value,
+        opd, room, med, total: opd + room + med,
+        status: document.getElementById('blStatus').value,
+        date: new Date().toISOString().split('T')[0],
+        updatedBy: getAuditMeta()
+      };
+      state.bills.unshift(bill);
+      persist();
+      closeModal('billModal');
+      renderTab();
+      showToast('Bill generated!');
+      downloadBillPDF(bill.id);
+    }
+
+    function downloadBillPDF(id) {
+      const b = state.bills.find(x => x.id === id);
+      const p = b ? state.patients.find(x => x.id === b.patientId) : null;
+      if (!b) return;
+      const audit = b.updatedBy || getAuditMeta();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(15, 118, 110);
+      doc.rect(0, 0, 210, 32, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.text(HOSPITAL_NAME, 105, 16, { align: 'center' });
+      doc.setFontSize(10);
+      doc.text('OFFICIAL HOSPITAL INVOICE', 105, 25, { align: 'center' });
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(12);
+      doc.text(`Invoice: ${b.invNo}`, 20, 48);
+      doc.text(`Date: ${b.date}`, 145, 48);
+      doc.text(`Patient: ${p ? p.name : 'N/A'}`, 20, 60);
+      doc.text(`OPD / Doctor Fee: Rs. ${b.opd}`, 20, 80);
+      doc.text(`Room / Bed Charges: Rs. ${b.room}`, 20, 92);
+      doc.text(`Medicine / Lab: Rs. ${b.med}`, 20, 104);
+      doc.setFontSize(14);
+      doc.text(`Total Payable: Rs. ${b.total} (${b.status})`, 20, 124);
+
+      // Staff & System Audit Footer
+      doc.setDrawColor(203, 213, 225);
+      doc.line(20, 145, 190, 145);
+      doc.setFillColor(248, 250, 252);
+      doc.rect(20, 150, 170, 28, 'F');
+      doc.setFontSize(10);
+      doc.setTextColor(51, 65, 85);
+      doc.text(`Generated / Updated By: ${audit.name} (${audit.dept || 'Staff'})`, 25, 160);
+      doc.text(`Staff ID: ${audit.id}`, 130, 160);
+      doc.text(`System Name: ${audit.system}`, 25, 170);
+      doc.text(`Time: ${audit.at}`, 130, 170);
+
+      doc.save(`HMS_Invoice_${b.invNo}.pdf`);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      applyTranslations();
-      if (state.session) {
-        startSession(state.session);
-      }
+      updateStaffBadge();
+      renderNav();
+      renderTab();
     });
   </script>
 </body>
