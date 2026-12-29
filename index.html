@@ -42,6 +42,17 @@
   <!-- QRCode.js for Digital Visitor Gate Pass -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <!-- Tesseract.js v5 for Client-Side Number Plate OCR (No API Key Needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- PDF.js for Importing Vehicle Register Entries from PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+
   <style>
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
@@ -173,9 +184,17 @@
           <i class="fa-solid fa-boxes-stacked"></i>
           <span data-i18n="navMaterial">Material Pass</span>
         </button>
+        <button onclick="switchTab('labour')" data-tab="labour" class="desktop-nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition">
+          <i class="fa-solid fa-people-carry-box"></i>
+          <span data-i18n="navLabour">Labour &amp; Duty</span>
+        </button>
         <button onclick="switchTab('reports')" data-tab="reports" class="desktop-nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition">
           <i class="fa-solid fa-file-pdf"></i>
           <span data-i18n="navReports">Logs & Reports</span>
+        </button>
+        <button onclick="openSettingsModal()" class="ml-auto flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:text-safetyAmber border-b-2 border-transparent transition">
+          <i class="fa-solid fa-gear"></i>
+          <span data-i18n="navSettings">Settings</span>
         </button>
       </div>
     </nav>
@@ -245,6 +264,47 @@
         </div>
       </div>
 
+      <!-- Security Strength & Deployment Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-bisNavy flex items-center gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-3">
+            <p class="font-bold text-bisNavy flex items-center justify-between">
+              <span><i class="fa-solid fa-shield-halved text-pidiliteBlue mr-1"></i> Main Gate (Day)</span>
+              <span class="bg-pidiliteBlue text-white px-2 py-0.5 rounded-md text-[10px] font-bold">5 Staff</span>
+            </p>
+            <p class="text-slate-600 mt-1">1 SO • 1 Supervisor • 3 Guards</p>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <p class="font-bold text-bisNavy flex items-center justify-between">
+              <span><i class="fa-solid fa-warehouse text-safetyAmberDark mr-1"></i> CFA Gate</span>
+              <span class="bg-safetyAmber text-bisNavyDark px-2 py-0.5 rounded-md text-[10px] font-bold">1 Staff</span>
+            </p>
+            <p class="text-slate-600 mt-1">1 Guard (Dedicated Post)</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+            <p class="font-bold text-bisNavy flex items-center justify-between">
+              <span><i class="fa-solid fa-moon text-indigo-600 mr-1"></i> Night Shift</span>
+              <span class="bg-indigo-600 text-white px-2 py-0.5 rounded-md text-[10px] font-bold">5 Staff</span>
+            </p>
+            <p class="text-slate-600 mt-1">1 Supervisor • 4 Guards</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <p class="font-bold text-bisNavy flex items-center justify-between">
+              <span><i class="fa-solid fa-dolly text-emerald-700 mr-1"></i> Inside Dock (Loading/Unloading)</span>
+              <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-md text-[10px] font-bold">25 Staff</span>
+            </p>
+            <p class="text-slate-600 mt-1">25 Guards (Loading &amp; Unloading)</p>
+          </div>
+        </div>
+        <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+          <span><i class="fa-solid fa-user-tie text-bisNavy mr-1"></i> SO: <strong class="text-bisNavy">1</strong></span>
+          <span><i class="fa-solid fa-user-shield text-pidiliteBlue mr-1"></i> Supervisors: <strong class="text-bisNavy">2</strong></span>
+          <span><i class="fa-solid fa-person-military-pointing text-emerald-700 mr-1"></i> Guards: <strong class="text-bisNavy">33</strong></span>
+        </div>
+      </div>
+
       <!-- Quick Actions -->
       <div>
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5" data-i18n="quickActions">Quick Actions</h3>
@@ -261,10 +321,19 @@
             <i class="fa-solid fa-dolly text-xl"></i>
             <span class="text-xs font-bold" data-i18n="actMaterialPass">+ Material Pass</span>
           </button>
-          <button onclick="generatePDFReport()" class="bg-safetyAmber hover:bg-safetyAmberDark active:scale-95 transition text-bisNavyDark rounded-xl p-3.5 shadow-sm flex flex-col items-center gap-2 text-center">
+          <button onclick="switchTab('labour')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white rounded-xl p-3.5 shadow-sm flex flex-col items-center gap-2 text-center">
+            <i class="fa-solid fa-people-carry-box text-xl"></i>
+            <span class="text-xs font-bold" data-i18n="actLabourDuty">+ Labour / Dock Duty</span>
+          </button>
+          <button onclick="generatePDFReport()" class="bg-safetyAmber hover:bg-safetyAmberDark active:scale-95 transition text-bisNavyDark rounded-xl p-3.5 shadow-sm flex flex-col items-center gap-2 text-center col-span-2 sm:col-span-4">
             <i class="fa-solid fa-file-arrow-down text-xl"></i>
             <span class="text-xs font-bold" data-i18n="actDownloadPDF">Download PDF Report</span>
           </button>
+          <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white rounded-xl p-3.5 shadow-sm flex flex-col items-center gap-2 text-center col-span-2 sm:col-span-4">
+            <i class="fa-solid fa-file-import text-xl"></i>
+            <span class="text-xs font-bold">Import Register PDF (Add to Vehicles Inside)</span>
+            <input type="file" accept="application/pdf" class="hidden" onchange="handleImportPDF(event)" />
+          </label>
         </div>
       </div>
 
@@ -315,9 +384,51 @@
 
         <form id="vehicleForm" class="p-4 sm:p-6 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+            <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblVehNo">Vehicle Number *</label>
-              <input type="text" id="vehNumber" required placeholder="e.g. HR55AB1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue focus:border-pidiliteBlue outline-none text-sm font-bold uppercase tracking-wider" oninput="this.value = this.value.toUpperCase()" />
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="vehNumber" required placeholder="e.g. HR55AB1234" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue focus:border-pidiliteBlue outline-none text-sm font-bold uppercase tracking-wider" oninput="this.value = this.value.toUpperCase()" />
+                <div class="flex gap-2">
+                  <!-- Live Camera Scan Button -->
+                  <button type="button" onclick="openCameraModal()" class="flex-1 sm:flex-none bg-bisNavy hover:bg-bisNavyDark active:scale-95 transition text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-camera text-safetyAmber"></i>
+                    <span data-i18n="btnScanPlate">Scan Plate (Camera)</span>
+                  </button>
+                  <!-- File Upload / Native Android Camera Fallback -->
+                  <label class="flex-1 sm:flex-none cursor-pointer bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-bisNavy border border-slate-300 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-upload text-pidiliteBlue"></i>
+                    <span data-i18n="btnUploadPhoto">Capture / Upload</span>
+                    <input type="file" id="vehPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFileSelect(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- OCR Status Bar -->
+              <div id="ocrStatusBox" class="hidden mt-2.5 bg-blue-50 border border-blue-200 rounded-xl p-3">
+                <div class="flex items-center justify-between text-xs font-bold text-bisNavy mb-1.5">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-spinner fa-spin text-pidiliteBlue" id="ocrSpinner"></i>
+                    <span id="ocrStatusText">Scanning number plate...</span>
+                  </span>
+                  <span id="ocrPercent" class="font-mono text-pidiliteBlue">0%</span>
+                </div>
+                <div class="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
+                  <div id="ocrProgressBar" class="h-full bg-pidiliteBlue transition-all duration-150" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Captured Vehicle Photo Preview -->
+              <div id="vehPhotoPreviewBox" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <img id="vehPhotoPreviewImg" src="" alt="Vehicle Preview" class="w-24 h-16 object-cover rounded-lg border border-slate-300 shadow-sm cursor-pointer" onclick="openPhotoPreviewFromForm()" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold text-bisNavy" data-i18n="photoSavedLabel">Vehicle Photo Ready</p>
+                  <p class="text-[11px] text-slate-500" id="vehPhotoMeta">Compressed & ready to save</p>
+                  <div class="flex gap-2 mt-1.5">
+                    <button type="button" onclick="openCameraModal()" class="text-[11px] font-bold text-pidiliteBlue hover:underline" data-i18n="btnRetake">Retake</button>
+                    <button type="button" onclick="removeCapturedPhoto()" class="text-[11px] font-bold text-red-600 hover:underline" data-i18n="btnRemovePhoto">Remove Photo</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div>
@@ -365,7 +476,7 @@
               <i class="fa-solid fa-right-to-bracket"></i>
               <span data-i18n="btnSaveVehIn">Record Vehicle IN</span>
             </button>
-            <button type="reset" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl text-sm transition" data-i18n="btnReset">Reset</button>
+            <button type="reset" onclick="removeCapturedPhoto()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl text-sm transition" data-i18n="btnReset">Reset</button>
           </div>
         </form>
       </div>
@@ -445,71 +556,115 @@
       </div>
     </section>
 
-    <!-- 4. MATERIAL GATE PASS VIEW -->
-    <section id="view-material" class="tab-view hidden animate-fade-in">
-      <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-bisNavy text-white px-5 py-4 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-boxes-stacked"></i>
+    <!-- 4B. LABOUR ENTRY & GUARD DUTY (GATE / DOCK) VIEW -->
+    <section id="view-labour" class="tab-view hidden animate-fade-in space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Labour Entry Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-emerald-700 text-white px-5 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-people-carry-box"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold" data-i18n="labFormTitle">Labour Entry (Loading / Unloading)</h2>
+              <p class="text-xs text-emerald-100" data-i18n="labFormSub">Track contractor labour IN/OUT at dock &amp; warehouse</p>
+            </div>
           </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold" data-i18n="matFormTitle">Material Gate Pass (RGP / NRGP)</h2>
-            <p class="text-xs text-slate-300" data-i18n="matFormSub">Track Inward / Outward & Returnable Material</p>
-          </div>
+          <form id="labourForm" class="p-4 sm:p-5 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Labour / Supervisor Name *</label>
+                <input type="text" id="labName" required placeholder="e.g. Ramesh Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contractor Name *</label>
+                <input type="text" id="labContractor" required placeholder="e.g. Sharma Labour Supply" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Labour Count (Qty) *</label>
+                <input type="number" id="labCount" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Work Type *</label>
+                <select id="labWorkType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+                  <option value="Loading">Loading</option>
+                  <option value="Unloading">Unloading</option>
+                  <option value="Loading & Unloading">Loading &amp; Unloading</option>
+                  <option value="Housekeeping">Housekeeping / Packing</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Area / Dock *</label>
+                <input type="text" id="labArea" required placeholder="e.g. Dock 1 / CFA Shed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Vehicle No. (Optional)</label>
+                <input type="text" id="labVehicle" placeholder="e.g. HR55AB1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-emerald-600 outline-none" oninput="this.value = this.value.toUpperCase()" />
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-bold py-3 px-5 rounded-xl shadow flex items-center justify-center gap-2 text-sm">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Record Labour IN</span>
+            </button>
+          </form>
         </div>
 
-        <form id="materialForm" class="p-4 sm:p-6 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatDir">Movement Direction *</label>
-              <select id="matDirection" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm bg-white">
-                <option value="Inward">Inward (Material Received)</option>
-                <option value="Outward">Outward (Material Dispatched)</option>
-              </select>
+        <!-- Guard Duty & Truck Dock Photo Upload Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-bisNavy text-white px-5 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-safetyAmber text-bisNavyDark flex items-center justify-center text-lg">
+              <i class="fa-solid fa-user-shield"></i>
             </div>
-
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatType">Gate Pass Type *</label>
-              <select id="matType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm bg-white">
-                <option value="Non-Returnable">Non-Returnable (NRGP)</option>
-                <option value="Returnable">Returnable (RGP)</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblChallan">Invoice / Challan No. *</label>
-              <input type="text" id="matChallan" required placeholder="e.g. INV-2026-089" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm uppercase" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatParty">Vendor / Party Name *</label>
-              <input type="text" id="matParty" required placeholder="Supplier or Receiver Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm" />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatDesc">Material Description *</label>
-              <input type="text" id="matDesc" required placeholder="e.g. Fevicol SH Drums / Pallets / Spare Parts" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatQty">Quantity & Unit *</label>
-              <input type="text" id="matQty" required placeholder="e.g. 50 Boxes / 10 Drums" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblMatVeh">Vehicle No. (Optional)</label>
-              <input type="text" id="matVehicle" placeholder="e.g. DL1LAA9087" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pidiliteBlue outline-none text-sm uppercase" oninput="this.value = this.value.toUpperCase()" />
+              <h2 class="text-base font-bold" data-i18n="dutyFormTitle">Guard Duty &amp; Dock Truck Photo</h2>
+              <p class="text-xs text-slate-300" data-i18n="dutyFormSub">Log Gate / Inside Dock duty with Truck &amp; Guard photo</p>
             </div>
           </div>
-
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition text-white font-bold py-3 px-5 rounded-xl shadow flex items-center justify-center gap-2 text-sm">
-              <i class="fa-solid fa-check-circle"></i>
-              <span data-i18n="btnSaveMat">Save Material Gate Pass</span>
+          <form id="guardDutyForm" class="p-4 sm:p-5 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Guard Name *</label>
+                <input type="text" id="dutyGuardName" required placeholder="e.g. Rajesh Singh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Duty Post / Location *</label>
+                <select id="dutyPost" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-pidiliteBlue outline-none">
+                  <option value="Inside Dock (Loading / Unloading)">Inside Dock (Loading / Unloading)</option>
+                  <option value="Main Gate">Main Gate</option>
+                  <option value="CFA Gate">CFA Gate</option>
+                  <option value="Night Shift Patrolling">Night Shift Patrolling</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Truck / Vehicle No. (For Dock)</label>
+                <input type="text" id="dutyVehicle" placeholder="e.g. MH04DK5678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-pidiliteBlue outline-none" oninput="this.value = this.value.toUpperCase()" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Dock No. / Remarks</label>
+                <input type="text" id="dutyRemarks" placeholder="e.g. Dock 3 - Unloading Started" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Guard with Truck / Dock Photo</label>
+                <div class="flex items-center gap-3">
+                  <label class="cursor-pointer bg-blue-50 hover:bg-blue-100 text-pidiliteBlue border border-blue-200 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Take / Upload Dock Photo</span>
+                    <input type="file" id="dutyPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handleDutyPhotoSelect(event)" />
+                  </label>
+                  <button type="button" id="dutyRemovePhotoBtn" onclick="removeDutyPhoto()" class="hidden text-xs font-bold text-red-600 hover:underline">Remove</button>
+                </div>
+                <div id="dutyPhotoPreviewBox" class="hidden mt-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center gap-3">
+                  <img id="dutyPhotoPreviewImg" src="" alt="Dock Duty Preview" class="w-20 h-14 object-cover rounded-lg border border-slate-300" />
+                  <p class="text-[11px] text-slate-600 font-semibold">Dock &amp; Guard photo ready to save</p>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-pidiliteBlue hover:bg-pidiliteDark active:scale-[0.98] transition text-white font-bold py-3 px-5 rounded-xl shadow flex items-center justify-center gap-2 text-sm">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Save Guard Duty &amp; Dock Photo</span>
             </button>
-            <button type="reset" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl text-sm transition" data-i18n="btnReset">Reset</button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -528,22 +683,11 @@
             <button onclick="setReportSubTab('materials')" data-subtab="materials" class="report-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
               <i class="fa-solid fa-boxes-stacked mr-1"></i> <span data-i18n="tabMaterials">Materials</span> (<span id="countMaterials">0</span>)
             </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="generatePDFReport()" class="bg-bisNavy hover:bg-bisNavyDark text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-file-pdf text-safetyAmber"></i>
-              <span data-i18n="btnPDF">PDF Report</span>
+            <button onclick="setReportSubTab('labour')" data-subtab="labour" class="report-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+              <i class="fa-solid fa-people-carry-box mr-1"></i> <span data-i18n="tabLabour">Labour</span> (<span id="countLabour">0</span>)
             </button>
-            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-file-csv"></i>
-              <span data-i18n="btnCSV">CSV</span>
-            </button>
-            <button onclick="backupJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Backup JSON">
-              <i class="fa-solid fa-download"></i> JSON
-            </button>
-            <button onclick="confirmClearData()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Clear All Data">
-              <i class="fa-solid fa-trash"></i>
+            <button onclick="setReportSubTab('guardDuty')" data-subtab="guardDuty" class="report-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+              <i class="fa-solid fa-user-shield mr-1"></i> <span data-i18n="tabGuardDuty">Guard Duty</span> (<span id="countGuardDuty">0</span>)
             </button>
           </div>
         </div>
@@ -585,7 +729,7 @@
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-40">
-    <div class="grid grid-cols-5">
+    <div class="grid grid-cols-6">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition">
         <i class="fa-solid fa-chart-pie text-base mb-1"></i>
         <span data-i18n="mHome">Home</span>
@@ -594,9 +738,9 @@
         <i class="fa-solid fa-truck-moving text-base mb-1"></i>
         <span data-i18n="mVehicle">Vehicle</span>
       </button>
-      <button onclick="switchTab('visitor')" data-tab="visitor" class="mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition">
-        <i class="fa-solid fa-id-badge text-base mb-1"></i>
-        <span data-i18n="mVisitor">Visitor</span>
+      <button onclick="switchTab('labour')" data-tab="labour" class="mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition">
+        <i class="fa-solid fa-people-carry-box text-base mb-1"></i>
+        <span data-i18n="mLabour">Labour</span>
       </button>
       <button onclick="switchTab('material')" data-tab="material" class="mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition">
         <i class="fa-solid fa-boxes-stacked text-base mb-1"></i>
@@ -605,6 +749,10 @@
       <button onclick="switchTab('reports')" data-tab="reports" class="mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition">
         <i class="fa-solid fa-file-pdf text-base mb-1"></i>
         <span data-i18n="mReports">Reports</span>
+      </button>
+      <button onclick="openSettingsModal()" class="flex flex-col items-center justify-center py-2.5 text-[10px] font-bold text-slate-400 hover:text-bisNavy transition">
+        <i class="fa-solid fa-gear text-base mb-1"></i>
+        <span data-i18n="mSettings">Settings</span>
       </button>
     </div>
   </nav>
@@ -637,61 +785,118 @@
           <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblGateNo">Gate Number *</label>
           <input type="text" id="setGateNo" required placeholder="e.g. Gate 1 (Main)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
         </div>
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-bisNavy mb-2"><i class="fa-solid fa-clock text-safetyAmber mr-1"></i> Shift Timing Settings</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Day Shift Start (24h)</label>
+              <input type="number" id="setDayStart" min="0" max="23" value="9" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Day Shift End (24h)</label>
+              <input type="number" id="setDayEnd" min="0" max="23" value="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Night Shift Start (24h)</label>
+              <input type="number" id="setNightStart" min="0" max="23" value="21" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Night Shift End (24h)</label>
+              <input type="number" id="setNightEnd" min="0" max="23" value="9" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pidiliteBlue outline-none" />
+            </div>
+          </div>
+        </div>
         <div class="pt-2 flex gap-2">
-          <button type="submit" class="flex-1 bg-pidiliteBlue hover:bg-pidiliteDark text-white font-bold py-2.5 rounded-xl text-sm transition" data-i18n="btnSaveProfile">Save Profile</button>
+          <button type="submit" class="flex-1 bg-pidiliteBlue hover:bg-pidiliteDark text-white font-bold py-2.5 rounded-xl text-sm shadow transition" data-i18n="btnSaveProfile">Save Profile</button>
           <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition" data-i18n="btnCancel">Cancel</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: VISITOR DIGITAL GATE PASS ==================== -->
-  <div id="visitorPassModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden animate-fade-in">
-      <div id="printablePassArea" class="bg-white">
-        <div class="bg-bisNavy text-white p-4 text-center border-b-4 border-safetyAmber">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-safetyAmber">Bombay Integrated Security (India) Ltd.</p>
-          <h3 class="text-sm font-extrabold mt-0.5" id="passSiteName">Pidilite Industries Ltd.</h3>
-          <span class="inline-block mt-1.5 bg-pidiliteBlue text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider">Visitor Gate Pass</span>
+  <!-- ==================== MODAL: EDIT GATE ENTRY ==================== -->
+  <div id="editEntryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
+      <div class="bg-bisNavy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold flex items-center gap-2 text-sm sm:text-base">
+          <i class="fa-solid fa-pen-to-square text-safetyAmber"></i>
+          <span id="editModalTitle">Edit Entry</span>
+        </h3>
+        <button onclick="closeEditModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="editEntryForm" class="p-5 space-y-3 max-h-[75vh] overflow-y-auto">
+        <input type="hidden" id="editEntryType" />
+        <input type="hidden" id="editEntryId" />
+        <div id="editFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated dynamically by JS -->
         </div>
-        <div class="p-4 space-y-3 text-xs">
-          <div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <div>
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Pass Number</p>
-              <p class="text-sm font-extrabold text-bisNavy font-mono" id="passNoDisplay">VIS-0001</p>
-            </div>
-            <div class="text-right">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Date & In-Time</p>
-              <p class="font-bold text-slate-800" id="passTimeDisplay">--</p>
-            </div>
-          </div>
-
-          <div class="flex justify-center py-2">
-            <div id="passQRCode" class="p-2 bg-white border-2 border-slate-200 rounded-xl"></div>
-          </div>
-
-          <div class="space-y-1.5 border-t border-dashed border-slate-300 pt-3">
-            <div class="flex justify-between"><span class="text-slate-500">Visitor Name:</span><span class="font-bold text-slate-900" id="passVisName">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Company:</span><span class="font-semibold text-slate-800" id="passVisCompany">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Mobile:</span><span class="font-mono font-semibold" id="passVisMobile">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Whom to Meet:</span><span class="font-bold text-pidiliteBlue" id="passVisHost">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Purpose:</span><span class="font-semibold" id="passVisPurpose">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">ID Proof:</span><span class="font-semibold" id="passVisId">--</span></div>
-          </div>
-
-          <div class="pt-4 mt-2 border-t border-slate-200 grid grid-cols-2 gap-4 text-center text-[10px] text-slate-500">
-            <div><div class="h-6 border-b border-slate-300 mb-1"></div>Host Signature</div>
-            <div><div class="h-6 border-b border-slate-300 mb-1"></div>BIS Security Sign</div>
-          </div>
-          <p class="text-[9px] text-center text-slate-400 pt-1">Issued by: <span id="passGuardStamp">--</span> | Return this pass at exit gate.</p>
+        <div class="pt-3 flex gap-2 border-t border-slate-100">
+          <button type="submit" class="flex-1 bg-pidiliteBlue hover:bg-pidiliteDark text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Save Changes
+          </button>
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Cancel</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LIVE CAMERA NUMBER PLATE SCANNER ==================== -->
+  <div id="cameraModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-bisNavyDark rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-white/15 animate-fade-in">
+      <div class="px-4 py-3 bg-bisNavy text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-camera text-safetyAmber"></i>
+          <h3 class="text-sm font-bold" data-i18n="modalCamTitle">Scan Vehicle Number Plate</h3>
+        </div>
+        <button onclick="closeCameraModal()" class="text-slate-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
       </div>
 
-      <div class="no-print p-3 bg-slate-50 border-t border-slate-200 flex gap-2">
-        <button onclick="window.print()" class="flex-1 bg-pidiliteBlue hover:bg-pidiliteDark text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-print"></i> Print Pass
+      <div class="relative bg-black aspect-[4/3] w-full overflow-hidden flex items-center justify-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <!-- Framing Guide Overlay for Number Plate -->
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-4">
+          <div class="w-[85%] h-24 sm:h-28 border-2 border-dashed border-safetyAmber rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] flex items-center justify-center">
+            <span class="bg-bisNavyDark/80 text-safetyAmber text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider" data-i18n="camGuideText">
+              Align Number Plate Inside Box
+            </span>
+          </div>
+        </div>
+        <canvas id="captureCanvas" class="hidden"></canvas>
+      </div>
+
+      <div class="p-4 bg-bisNavy flex items-center justify-center gap-3">
+        <button type="button" onclick="captureFromCamera()" class="flex-1 bg-safetyAmber hover:bg-safetyAmberDark active:scale-95 transition text-bisNavyDark font-extrabold py-3 px-5 rounded-xl shadow flex items-center justify-center gap-2 text-sm">
+          <i class="fa-solid fa-camera-retro"></i>
+          <span data-i18n="btnCapture">Capture & Scan Plate</span>
         </button>
-        <button onclick="closeVisitorPassModal()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs">Close</button>
+        <button type="button" onclick="closeCameraModal()" class="bg-white/10 hover:bg-white/20 text-white font-semibold py-3 px-4 rounded-xl text-sm transition" data-i18n="btnCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FULL-SIZE VEHICLE PHOTO PREVIEW ==================== -->
+  <div id="photoPreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+      <div class="bg-bisNavy text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold font-mono" id="prevModalVehNo">HR55AB1234</h3>
+          <p class="text-[11px] text-slate-300" id="prevModalSub">Transporter • Time</p>
+        </div>
+        <button onclick="closePhotoPreviewModal()" class="text-slate-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-slate-100 flex items-center justify-center">
+        <img id="prevModalImg" src="" alt="Vehicle Photo" class="max-h-[60vh] w-full object-contain rounded-xl border border-slate-200 bg-white" />
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex gap-2">
+        <a id="prevModalDownload" href="#" download="vehicle_photo.jpg" class="flex-1 bg-pidiliteBlue hover:bg-pidiliteDark text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="btnDownloadPhoto">Download Photo</span>
+        </a>
+        <button onclick="closePhotoPreviewModal()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs" data-i18n="btnClose">Close</button>
       </div>
     </div>
   </div>
@@ -710,18 +915,20 @@
       VEHICLES: 'bis_pidilite_vehicles_v1',
       VISITORS: 'bis_pidilite_visitors_v1',
       MATERIALS: 'bis_pidilite_materials_v1',
+      LABOUR: 'bis_pidilite_labour_v1',
+      GUARD_DUTY: 'bis_pidilite_guard_duty_v1',
       LANG: 'bis_pidilite_lang_v1'
     };
 
     // --------- BILINGUAL DICTIONARY (EN / HI) ---------
     const I18N = {
       en: {
-        navDashboard: 'Dashboard', navVehicle: 'Vehicle Entry', navVisitor: 'Visitor Entry', navMaterial: 'Material Pass', navReports: 'Logs & Reports',
-        mHome: 'Home', mVehicle: 'Vehicle', mVisitor: 'Visitor', mMaterial: 'Material', mReports: 'Reports',
+        navDashboard: 'Dashboard', navVehicle: 'Vehicle Entry', navVisitor: 'Visitor Entry', navMaterial: 'Material Pass', navLabour: 'Labour & Duty', navReports: 'Logs & Reports', navSettings: 'Settings',
+        mHome: 'Home', mVehicle: 'Vehicle', mVisitor: 'Visitor', mLabour: 'Labour', mMaterial: 'Material', mReports: 'Reports', mSettings: 'Settings',
         dashWelcome: 'Gate Control Command Center', updateDutyOfficer: 'Update Guard / SO Profile',
         statusInside: 'Inside', todayBadge: 'Today', kpiVehiclesLabel: 'Vehicles Inside', kpiVisitorsLabel: 'Visitors Inside',
         kpiMaterialLabel: 'Material Passes Today', kpiTotalLabel: 'Total Entries Today',
-        quickActions: 'Quick Actions', actVehicleIn: '+ Vehicle IN', actVisitorPass: '+ Visitor Pass', actMaterialPass: '+ Material Pass', actDownloadPDF: 'Download PDF Report',
+        quickActions: 'Quick Actions', actVehicleIn: '+ Vehicle IN', actVisitorPass: '+ Visitor Pass', actMaterialPass: '+ Material Pass', actLabourDuty: '+ Labour / Dock Duty', actDownloadPDF: 'Download PDF Report',
         activeVehiclesTitle: 'Vehicles Currently Inside', activeVisitorsTitle: 'Visitors Currently Inside', viewAll: 'View All',
         vehFormTitle: 'Vehicle Gate Entry (Inward / Outward)', vehFormSub: 'CFA / RDC Truck, Tempo, Container Entry Log',
         lblVehNo: 'Vehicle Number *', lblEntryType: 'Entry Type *', lblTransport: 'Transporter / Party Name *', lblDept: 'Department *',
@@ -735,18 +942,24 @@
         lblMatDir: 'Movement Direction *', lblMatType: 'Gate Pass Type *', lblChallan: 'Invoice / Challan No. *',
         lblMatParty: 'Vendor / Party Name *', lblMatDesc: 'Material Description *', lblMatQty: 'Quantity & Unit *', lblMatVeh: 'Vehicle No. (Optional)',
         btnSaveMat: 'Save Material Gate Pass',
-        tabVehicles: 'Vehicles', tabVisitors: 'Visitors', tabMaterials: 'Materials', btnPDF: 'PDF Report', btnCSV: 'CSV', noRecords: 'No records found.',
+        labFormTitle: 'Labour Entry (Loading / Unloading)', labFormSub: 'Track contractor labour IN/OUT at dock & warehouse',
+        dutyFormTitle: 'Guard Duty & Dock Truck Photo', dutyFormSub: 'Log Gate / Inside Dock duty with Truck & Guard photo',
+        tabVehicles: 'Vehicles', tabVisitors: 'Visitors', tabMaterials: 'Materials', tabLabour: 'Labour', tabGuardDuty: 'Guard Duty', btnPDF: 'PDF Report', btnCSV: 'CSV', noRecords: 'No records found.',
         modalGuardTitle: 'Duty Guard / SO Profile', modalGuardHint: 'These details automatically stamp every gate entry and PDF report.',
         lblGuardName: 'Guard / Security Officer Name *', lblEmpId: 'BIS Employee ID *', lblSiteName: 'Site / Location Name *', lblGateNo: 'Gate Number *',
-        btnSaveProfile: 'Save Profile', btnCancel: 'Cancel'
+        btnSaveProfile: 'Save Profile', btnCancel: 'Cancel',
+        btnScanPlate: 'Scan Plate (Camera)', btnUploadPhoto: 'Capture / Upload', photoSavedLabel: 'Vehicle Photo Ready',
+        btnRetake: 'Retake', btnRemovePhoto: 'Remove Photo', lblIncludePhotosPDF: 'Include Photos',
+        modalCamTitle: 'Scan Vehicle Number Plate', camGuideText: 'Align Number Plate Inside Box',
+        btnCapture: 'Capture & Scan Plate', btnDownloadPhoto: 'Download Photo', btnClose: 'Close'
       },
       hi: {
-        navDashboard: 'डैशबोर्ड', navVehicle: 'वाहन एंट्री', navVisitor: 'विज़िटर एंट्री', navMaterial: 'मटेरियल पास', navReports: 'लॉग व रिपोर्ट',
-        mHome: 'होम', mVehicle: 'वाहन', mVisitor: 'विज़िटर', mMaterial: 'मटेरियल', mReports: 'रिपोर्ट',
+        navDashboard: 'डैशबोर्ड', navVehicle: 'वाहन एंट्री', navVisitor: 'विज़िटर एंट्री', navMaterial: 'मटेरियल पास', navLabour: 'लेबर व ड्यूटी', navReports: 'लॉग व रिपोर्ट', navSettings: 'सेटिंग्स',
+        mHome: 'होम', mVehicle: 'वाहन', mVisitor: 'विज़िटर', mLabour: 'लेबर', mMaterial: 'मटेरियल', mReports: 'रिपोर्ट', mSettings: 'सेटिंग्स',
         dashWelcome: 'गेट कंट्रोल कमांड सेंटर', updateDutyOfficer: 'गार्ड / SO प्रोफ़ाइल अपडेट करें',
         statusInside: 'अंदर है', todayBadge: 'आज', kpiVehiclesLabel: 'अंदर मौजूद वाहन', kpiVisitorsLabel: 'अंदर मौजूद विज़िटर',
         kpiMaterialLabel: 'आज के मटेरियल पास', kpiTotalLabel: 'आज की कुल एंट्री',
-        quickActions: 'त्वरित कार्य', actVehicleIn: '+ वाहन IN', actVisitorPass: '+ विज़िटर पास', actMaterialPass: '+ मटेरियल पास', actDownloadPDF: 'PDF रिपोर्ट डाउनलोड',
+        quickActions: 'त्वरित कार्य', actVehicleIn: '+ वाहन IN', actVisitorPass: '+ विज़िटर पास', actMaterialPass: '+ मटेरियल पास', actLabourDuty: '+ लेबर / डॉक ड्यूटी', actDownloadPDF: 'PDF रिपोर्ट डाउनलोड',
         activeVehiclesTitle: 'वर्तमान में अंदर मौजूद वाहन', activeVisitorsTitle: 'वर्तमान में अंदर मौजूद विज़िटर', viewAll: 'सभी देखें',
         vehFormTitle: 'वाहन गेट एंट्री (आवक / जावक)', vehFormSub: 'CFA / RDC ट्रक, टेम्पो, कंटेनर एंट्री लॉग',
         lblVehNo: 'वाहन नंबर *', lblEntryType: 'एंट्री प्रकार *', lblTransport: 'ट्रांसपोर्टर / पार्टी नाम *', lblDept: 'विभाग *',
@@ -760,10 +973,16 @@
         lblMatDir: 'आवागमन दिशा *', lblMatType: 'गेट पास प्रकार *', lblChallan: 'बिल / चालान नं. *',
         lblMatParty: 'वेंडर / पार्टी का नाम *', lblMatDesc: 'सामग्री का विवरण *', lblMatQty: 'मात्रा व यूनिट *', lblMatVeh: 'वाहन नंबर (वैकल्पिक)',
         btnSaveMat: 'मटेरियल गेट पास सेव करें',
-        tabVehicles: 'वाहन', tabVisitors: 'विज़िटर', tabMaterials: 'मटेरियल', btnPDF: 'PDF रिपोर्ट', btnCSV: 'CSV', noRecords: 'कोई रिकॉर्ड नहीं मिला।',
+        labFormTitle: 'लेबर एंट्री (लोडिंग / अनलोडिंग)', labFormSub: 'डॉक व गोदाम में ठेकेदार लेबर की आवाजाही दर्ज करें',
+        dutyFormTitle: 'गार्ड ड्यूटी व डॉक ट्रक फोटो', dutyFormSub: 'गेट / डॉक ड्यूटी व ट्रक के साथ गार्ड की फोटो सेव करें',
+        tabVehicles: 'वाहन', tabVisitors: 'विज़िटर', tabMaterials: 'मटेरियल', tabLabour: 'लेबर', tabGuardDuty: 'गार्ड ड्यूटी', btnPDF: 'PDF रिपोर्ट', btnCSV: 'CSV', noRecords: 'कोई रिकॉर्ड नहीं मिला।',
         modalGuardTitle: 'ड्यूटी गार्ड / SO प्रोफ़ाइल', modalGuardHint: 'ये विवरण हर गेट एंट्री और PDF रिपोर्ट में स्वतः दर्ज होंगे।',
         lblGuardName: 'गार्ड / सुरक्षा अधिकारी का नाम *', lblEmpId: 'BIS कर्मचारी आईडी *', lblSiteName: 'साइट / प्लांट का नाम *', lblGateNo: 'गेट नंबर *',
-        btnSaveProfile: 'प्रोफ़ाइल सेव करें', btnCancel: 'रद्द करें'
+        btnSaveProfile: 'प्रोफ़ाइल सेव करें', btnCancel: 'रद्द करें',
+        btnScanPlate: 'कैमरा से नंबर प्लेट स्कैन करें', btnUploadPhoto: 'फोटो लें / अपलोड', photoSavedLabel: 'वाहन की फोटो तैयार है',
+        btnRetake: 'दोबारा लें', btnRemovePhoto: 'फोटो हटाएं', lblIncludePhotosPDF: 'फोटो शामिल करें',
+        modalCamTitle: 'वाहन नंबर प्लेट स्कैन करें', camGuideText: 'नंबर प्लेट को बॉक्स के अंदर रखें',
+        btnCapture: 'फोटो लें व स्कैन करें', btnDownloadPhoto: 'फोटो डाउनलोड करें', btnClose: 'बंद करें'
       }
     };
 
@@ -771,25 +990,38 @@
     let currentLang = localStorage.getItem(KEYS.LANG) || 'en';
     let currentTab = 'dashboard';
     let currentReportSubTab = 'vehicles';
+    let currentCapturedPhoto = null;
+    let currentDutyPhoto = null;
+    let activeCameraStream = null;
 
     let settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS)) || {
-      guardName: 'Duty Guard',
+      guardName: 'Duty Officer',
       empId: 'BIS-001',
-      siteName: 'Pidilite Industries Ltd. (CFA)',
-      gateNo: 'Gate 1 (Main)'
+      siteName: 'Pidilite Industries Ltd. — Gate Entry',
+      gateNo: 'Gate 1 (Main)',
+      dayStart: 9,
+      dayEnd: 20,
+      nightStart: 21,
+      nightEnd: 9
     };
 
     let vehicles = JSON.parse(localStorage.getItem(KEYS.VEHICLES)) || [];
     let visitors = JSON.parse(localStorage.getItem(KEYS.VISITORS)) || [];
     let materials = JSON.parse(localStorage.getItem(KEYS.MATERIALS)) || [];
+    let labourLogs = JSON.parse(localStorage.getItem(KEYS.LABOUR)) || [];
+    let guardDutyLogs = JSON.parse(localStorage.getItem(KEYS.GUARD_DUTY)) || [];
 
-    // --------- UTILITIES ---------
-    const todayISO = () => new Date().toISOString().split('T')[0];
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
     function formatTime(isoStr) {
       if (!isoStr) return '--';
-      const d = new Date(isoStr);
-      return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      return new Date(isoStr).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
     }
 
     function formatDate(isoStr) {
@@ -800,9 +1032,13 @@
 
     function getShift(date = new Date()) {
       const h = date.getHours();
-      if (h >= 6 && h < 14) return 'Shift A (06:00-14:00)';
-      if (h >= 14 && h < 22) return 'Shift B (14:00-22:00)';
-      return 'Shift C (22:00-06:00)';
+      const dStart = settings.dayStart ?? 9;
+      const dEnd = settings.dayEnd ?? 20;
+      const nStart = settings.nightStart ?? 21;
+      const nEnd = settings.nightEnd ?? 9;
+      const pad = n => String(n).padStart(2, '0') + ':00';
+      if (h >= dStart && h < dEnd) return `Day Shift (${pad(dStart)}-${pad(dEnd)})`;
+      return `Night Shift (${pad(nStart)}-${pad(nEnd)})`;
     }
 
     function calcDuration(inIso, outIso) {
@@ -829,503 +1065,208 @@
     }
 
     function saveAll() {
-      localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
-      localStorage.setItem(KEYS.VEHICLES, JSON.stringify(vehicles));
-      localStorage.setItem(KEYS.VISITORS, JSON.stringify(visitors));
-      localStorage.setItem(KEYS.MATERIALS, JSON.stringify(materials));
-    }
-
-    // --------- CLOCK & SHIFT ---------
-    function updateClock() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      const shortTime = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-      const shiftFull = getShift(now);
-      const shiftShort = shiftFull.split(' (')[0];
-
-      document.getElementById('liveClock').textContent = timeStr;
-      document.getElementById('liveShift').textContent = shiftShort;
-      document.getElementById('mobileClock').textContent = shortTime;
-      document.getElementById('mobileShift').textContent = shiftShort;
-
-      const dateOpts = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
-      document.getElementById('dashDateSub').textContent = `${now.toLocaleDateString('en-IN', dateOpts)} • ${shiftFull}`;
-    }
-
-    // --------- LANGUAGE TOGGLE ---------
-    function applyLanguage() {
-      const dict = I18N[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-      document.getElementById('langLabel').textContent = currentLang === 'en' ? 'हिं' : 'EN';
-    }
-
-    function toggleLanguage() {
-      currentLang = currentLang === 'en' ? 'hi' : 'en';
-      localStorage.setItem(KEYS.LANG, currentLang);
-      applyLanguage();
-      showToast(currentLang === 'hi' ? 'भाषा हिंदी में बदली गई' : 'Language switched to English');
-    }
-
-    // --------- SETTINGS / GUARD PROFILE ---------
-    function applySettingsUI() {
-      document.getElementById('headerSiteBadge').textContent = `${settings.siteName} — Gate Entry`;
-      document.getElementById('headerGateBadge').textContent = settings.gateNo;
-      document.getElementById('headerGuardName').textContent = settings.guardName;
-      document.getElementById('mobileGuardInfo').textContent = `${settings.guardName} (${settings.empId})`;
-    }
-
-    function openSettingsModal() {
-      document.getElementById('setGuardName').value = settings.guardName;
-      document.getElementById('setEmpId').value = settings.empId;
-      document.getElementById('setSiteName').value = settings.siteName;
-      document.getElementById('setGateNo').value = settings.gateNo;
-      const m = document.getElementById('settingsModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeSettingsModal() {
-      const m = document.getElementById('settingsModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    document.getElementById('settingsForm').addEventListener('submit', e => {
-      e.preventDefault();
-      settings = {
-        guardName: document.getElementById('setGuardName').value.trim(),
-        empId: document.getElementById('setEmpId').value.trim().toUpperCase(),
-        siteName: document.getElementById('setSiteName').value.trim(),
-        gateNo: document.getElementById('setGateNo').value.trim()
-      };
-      saveAll();
-      applySettingsUI();
-      closeSettingsModal();
-      showToast('Guard / SO profile updated!');
-    });
-
-    // --------- NAVIGATION ---------
-    function switchTab(tab, subTab = null) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
-      document.getElementById(`view-${tab}`).classList.remove('hidden');
-
-      // Desktop nav styles
-      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
-        const active = btn.getAttribute('data-tab') === tab;
-        btn.className = `desktop-nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition ${
-          active ? 'border-safetyAmber text-safetyAmber bg-white/5' : 'border-transparent text-slate-300 hover:text-white'
-        }`;
-      });
-
-      // Mobile nav styles
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const active = btn.getAttribute('data-tab') === tab;
-        btn.className = `mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition ${
-          active ? 'text-pidiliteBlue' : 'text-slate-400'
-        }`;
-      });
-
-      if (tab === 'dashboard') renderDashboard();
-      if (tab === 'reports') {
-        if (subTab) setReportSubTab(subTab);
-        else renderReports();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function setReportSubTab(subTab) {
-      currentReportSubTab = subTab;
-      document.querySelectorAll('.report-subtab-btn').forEach(btn => {
-        const active = btn.getAttribute('data-subtab') === subTab;
-        btn.className = `report-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-          active ? 'bg-bisNavy text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-        }`;
-      });
-      renderReports();
-    }
-
-    // --------- VEHICLE FORM ---------
-    document.getElementById('vehicleForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const entry = {
-        id: 'VEH-' + Date.now().toString().slice(-6),
-        date: todayISO(),
-        vehicleNo: document.getElementById('vehNumber').value.trim().toUpperCase(),
-        entryType: document.getElementById('vehEntryType').value,
-        transport: document.getElementById('vehTransport').value.trim(),
-        dept: document.getElementById('vehDept').value,
-        driver: document.getElementById('vehDriver').value.trim(),
-        mobile: document.getElementById('vehMobile').value.trim(),
-        seal: document.getElementById('vehSeal').value.trim() || '-',
-        inTime: new Date().toISOString(),
-        outTime: null,
-        status: 'IN',
-        guard: `${settings.guardName} (${settings.empId})`,
-        shift: getShift().split(' (')[0]
-      };
-      vehicles.unshift(entry);
-      saveAll();
-      e.target.reset();
-      showToast(`Vehicle ${entry.vehicleNo} marked IN!`);
-      switchTab('dashboard');
-    });
-
-    function markVehicleOut(id) {
-      const v = vehicles.find(x => x.id === id);
-      if (!v) return;
-      v.outTime = new Date().toISOString();
-      v.status = 'OUT';
-      saveAll();
-      showToast(`Vehicle ${v.vehicleNo} marked OUT (${calcDuration(v.inTime, v.outTime)})`);
-      renderDashboard();
-      renderReports();
-    }
-
-    // --------- VISITOR FORM & QR PASS ---------
-    document.getElementById('visitorForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const passNum = `VIS-${String(visitors.length + 1).padStart(4, '0')}`;
-      const entry = {
-        id: passNum,
-        date: todayISO(),
-        name: document.getElementById('visName').value.trim(),
-        mobile: document.getElementById('visMobile').value.trim(),
-        company: document.getElementById('visCompany').value.trim(),
-        host: document.getElementById('visHost').value.trim(),
-        purpose: document.getElementById('visPurpose').value,
-        idType: document.getElementById('visIdType').value,
-        idNo: document.getElementById('visIdNo').value.trim().toUpperCase(),
-        inTime: new Date().toISOString(),
-        outTime: null,
-        status: 'IN',
-        guard: `${settings.guardName} (${settings.empId})`,
-        shift: getShift().split(' (')[0]
-      };
-      visitors.unshift(entry);
-      saveAll();
-      e.target.reset();
-      showToast(`Visitor Pass ${passNum} generated!`);
-      openVisitorPassModal(entry);
-      renderDashboard();
-    });
-
-    function markVisitorOut(id) {
-      const v = visitors.find(x => x.id === id);
-      if (!v) return;
-      v.outTime = new Date().toISOString();
-      v.status = 'OUT';
-      saveAll();
-      showToast(`Visitor ${v.name} marked OUT`);
-      renderDashboard();
-      renderReports();
-    }
-
-    function openVisitorPassModal(v) {
-      document.getElementById('passSiteName').textContent = settings.siteName;
-      document.getElementById('passNoDisplay').textContent = v.id;
-      document.getElementById('passTimeDisplay').textContent = `${formatDate(v.inTime)} • ${formatTime(v.inTime)}`;
-      document.getElementById('passVisName').textContent = v.name;
-      document.getElementById('passVisCompany').textContent = v.company;
-      document.getElementById('passVisMobile').textContent = v.mobile;
-      document.getElementById('passVisHost').textContent = v.host;
-      document.getElementById('passVisPurpose').textContent = v.purpose;
-      document.getElementById('passVisId').textContent = `${v.idType} (${v.idNo})`;
-      document.getElementById('passGuardStamp').textContent = v.guard;
-
-      const qrContainer = document.getElementById('passQRCode');
-      qrContainer.innerHTML = '';
-      const qrData = `BIS-PIDILITE|${v.id}|${v.name}|${v.company}|${v.date}`;
-      new QRCode(qrContainer, { text: qrData, width: 112, height: 112, colorDark: '#0F2A4A', colorLight: '#ffffff' });
-
-      const m = document.getElementById('visitorPassModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeVisitorPassModal() {
-      const m = document.getElementById('visitorPassModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    // --------- MATERIAL FORM ---------
-    document.getElementById('materialForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const matType = document.getElementById('matType').value;
-      const matDir = document.getElementById('matDirection').value;
-      const entry = {
-        id: 'MAT-' + Date.now().toString().slice(-6),
-        date: todayISO(),
-        direction: matDir,
-        type: matType,
-        challan: document.getElementById('matChallan').value.trim().toUpperCase(),
-        party: document.getElementById('matParty').value.trim(),
-        description: document.getElementById('matDesc').value.trim(),
-        qty: document.getElementById('matQty').value.trim(),
-        vehicleNo: document.getElementById('matVehicle').value.trim().toUpperCase() || '-',
-        time: new Date().toISOString(),
-        status: matType === 'Returnable' ? 'Pending Return' : (matDir === 'Inward' ? 'Received' : 'Dispatched'),
-        guard: `${settings.guardName} (${settings.empId})`,
-        shift: getShift().split(' (')[0]
-      };
-      materials.unshift(entry);
-      saveAll();
-      e.target.reset();
-      showToast(`Material Pass ${entry.challan} saved!`);
-      switchTab('reports', 'materials');
-    });
-
-    function markMaterialReturned(id) {
-      const m = materials.find(x => x.id === id);
-      if (!m) return;
-      m.status = 'Returned';
-      saveAll();
-      showToast(`Material ${m.challan} marked Returned!`);
-      renderReports();
-    }
-
-    // --------- DASHBOARD RENDER ---------
-    function renderDashboard() {
-      const today = todayISO();
-      const vehIn = vehicles.filter(v => v.status === 'IN');
-      const visIn = visitors.filter(v => v.status === 'IN');
-      const matToday = materials.filter(m => m.date === today);
-      const totalToday =
-        vehicles.filter(v => v.date === today).length +
-        visitors.filter(v => v.date === today).length +
-        matToday.length;
-
-      document.getElementById('kpiVehiclesInside').textContent = vehIn.length;
-      document.getElementById('kpiVisitorsInside').textContent = visIn.length;
-      document.getElementById('kpiMaterialToday').textContent = matToday.length;
-      document.getElementById('kpiTotalToday').textContent = totalToday;
-
-      // Active Vehicles list
-      const vBox = document.getElementById('dashActiveVehicles');
-      if (vehIn.length === 0) {
-        vBox.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">No vehicles currently inside the plant.</p>`;
-      } else {
-        vBox.innerHTML = vehIn.map(v => `
-          <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-sm text-bisNavy font-mono">${v.vehicleNo}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-pidiliteBlue">${v.entryType}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 truncate">${v.transport} • ${v.dept} • IN: ${formatTime(v.inTime)}</p>
-            </div>
-            <button onclick="markVehicleOut('${v.id}')" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm active:scale-95 transition">
-              Mark OUT
-            </button>
-          </div>
-        `).join('');
-      }
-
-      // Active Visitors list
-      const visBox = document.getElementById('dashActiveVisitors');
-      if (visIn.length === 0) {
-        visBox.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">No visitors currently inside.</p>`;
-      } else {
-        visBox.innerHTML = visIn.map(v => `
-          <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-sm text-bisNavy truncate">${v.name}</span>
-                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${v.id}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 truncate">${v.company} • Meet: ${v.host} • IN: ${formatTime(v.inTime)}</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button onclick='openVisitorPassModal(${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-bisNavy text-xs px-2.5 py-1.5 rounded-lg" title="View QR Pass">
-                <i class="fa-solid fa-qrcode"></i>
-              </button>
-              <button onclick="markVisitorOut('${v.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm">
-                OUT
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    // --------- REPORTS RENDER ---------
-    function clearFilters() {
-      document.getElementById('reportSearch').value = '';
-      document.getElementById('reportDateFilter').value = '';
-      renderReports();
-    }
-
-    function getFilteredData(subTab) {
-      const q = document.getElementById('reportSearch').value.trim().toLowerCase();
-      const dateFilter = document.getElementById('reportDateFilter').value;
-
-      let list = subTab === 'vehicles' ? vehicles : subTab === 'visitors' ? visitors : materials;
-      if (dateFilter) list = list.filter(x => x.date === dateFilter);
-      if (q) {
-        list = list.filter(x => JSON.stringify(x).toLowerCase().includes(q));
-      }
-      return list;
-    }
-
-    function renderReports() {
-      document.getElementById('countVehicles').textContent = vehicles.length;
-      document.getElementById('countVisitors').textContent = visitors.length;
-      document.getElementById('countMaterials').textContent = materials.length;
-
-      const thead = document.getElementById('reportTableHead');
-      const tbody = document.getElementById('reportTableBody');
-      const empty = document.getElementById('reportEmptyState');
-      const data = getFilteredData(currentReportSubTab);
-
-      if (currentReportSubTab === 'vehicles') {
-        thead.innerHTML = `<tr>
-          <th class="px-3 py-3">Date / Shift</th>
-          <th class="px-3 py-3">Vehicle No.</th>
-          <th class="px-3 py-3">Type / Dept</th>
-          <th class="px-3 py-3">Transporter / Driver</th>
-          <th class="px-3 py-3">IN / OUT</th>
-          <th class="px-3 py-3">Duration</th>
-          <th class="px-3 py-3 text-right">Action</th>
-        </tr>`;
-        tbody.innerHTML = data.map(v => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 whitespace-nowrap"><div class="font-semibold">${formatDate(v.inTime)}</div><div class="text-[10px] text-slate-400">${v.shift}</div></td>
-            <td class="px-3 py-2.5 font-mono font-extrabold text-bisNavy whitespace-nowrap">${v.vehicleNo}</td>
-            <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-blue-50 text-pidiliteBlue font-bold text-[10px]">${v.entryType}</span> <span class="text-slate-500">${v.dept}</span></td>
-            <td class="px-3 py-2.5"><div class="font-semibold">${v.transport}</div><div class="text-[10px] text-slate-500">${v.driver} (${v.mobile})</div></td>
-            <td class="px-3 py-2.5 whitespace-nowrap"><div>IN: ${formatTime(v.inTime)}</div><div class="text-[10px] text-slate-500">OUT: ${formatTime(v.outTime)}</div></td>
-            <td class="px-3 py-2.5 font-semibold whitespace-nowrap">${calcDuration(v.inTime, v.outTime)}</td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap">
-              ${v.status === 'IN'
-                ? `<button onclick="markVehicleOut('${v.id}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Mark OUT</button>`
-                : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">OUT</span>`}
-            </td>
-          </tr>
-        `).join('');
-      } else if (currentReportSubTab === 'visitors') {
-        thead.innerHTML = `<tr>
-          <th class="px-3 py-3">Pass No.</th>
-          <th class="px-3 py-3">Visitor / Mobile</th>
-          <th class="px-3 py-3">Company</th>
-          <th class="px-3 py-3">Host / Purpose</th>
-          <th class="px-3 py-3">IN / OUT</th>
-          <th class="px-3 py-3 text-right">Action</th>
-        </tr>`;
-        tbody.innerHTML = data.map(v => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 font-mono font-bold text-bisNavy whitespace-nowrap">${v.id}</td>
-            <td class="px-3 py-2.5"><div class="font-bold">${v.name}</div><div class="text-[10px] text-slate-500">${v.mobile}</div></td>
-            <td class="px-3 py-2.5">${v.company}</td>
-            <td class="px-3 py-2.5"><div class="font-semibold text-pidiliteBlue">${v.host}</div><div class="text-[10px] text-slate-500">${v.purpose}</div></td>
-            <td class="px-3 py-2.5 whitespace-nowrap"><div>IN: ${formatTime(v.inTime)}</div><div class="text-[10px] text-slate-500">OUT: ${formatTime(v.outTime)}</div></td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-              <button onclick='openVisitorPassModal(${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-bisNavy px-2 py-1 rounded-lg" title="QR Pass"><i class="fa-solid fa-qrcode"></i></button>
-              ${v.status === 'IN'
-                ? `<button onclick="markVisitorOut('${v.id}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">OUT</button>`
-                : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">OUT</span>`}
-            </td>
-          </tr>
-        `).join('');
-      } else {
-        thead.innerHTML = `<tr>
-          <th class="px-3 py-3">Date / Challan</th>
-          <th class="px-3 py-3">Direction / Type</th>
-          <th class="px-3 py-3">Party</th>
-          <th class="px-3 py-3">Material & Qty</th>
-          <th class="px-3 py-3">Vehicle</th>
-          <th class="px-3 py-3 text-right">Status / Action</th>
-        </tr>`;
-        tbody.innerHTML = data.map(m => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 whitespace-nowrap"><div class="font-mono font-bold text-bisNavy">${m.challan}</div><div class="text-[10px] text-slate-400">${formatDate(m.time)}</div></td>
-            <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]">${m.direction}</span> <span class="text-[10px] text-slate-500">${m.type}</span></td>
-            <td class="px-3 py-2.5 font-semibold">${m.party}</td>
-            <td class="px-3 py-2.5"><div>${m.description}</div><div class="text-[10px] font-bold text-slate-500">Qty: ${m.qty}</div></td>
-            <td class="px-3 py-2.5 font-mono">${m.vehicleNo}</td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap">
-              ${m.status === 'Pending Return'
-                ? `<button onclick="markMaterialReturned('${m.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Mark Returned</button>`
-                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${m.status}</span>`}
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      empty.classList.toggle('hidden', data.length > 0);
-    }
-
-    // --------- EXPORT PDF (jsPDF + AutoTable) ---------
-    function generatePDFReport() {
       try {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF('l', 'mm', 'a4'); // Landscape A4
-
-        // Header Banner
-        doc.setFillColor(15, 42, 74); // BIS Navy
-        doc.rect(0, 0, 297, 26, 'F');
-        doc.setFillColor(245, 158, 11); // Safety Amber strip
-        doc.rect(0, 26, 297, 2, 'F');
-
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(15);
-        doc.setFont('helvetica', 'bold');
-        doc.text('BOMBAY INTEGRATED SECURITY (INDIA) LTD. (BIS)', 14, 11);
-
-        doc.setFontSize(10);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`Site: ${settings.siteName}  |  Gate: ${settings.gateNo}`, 14, 18);
-        doc.text(`Report Generated: ${new Date().toLocaleString('en-IN')}  |  Guard / SO: ${settings.guardName} (${settings.empId})`, 14, 23);
-
-        const dateLabel = document.getElementById('reportDateFilter').value || 'All Dates';
-        doc.setTextColor(15, 42, 74);
-        doc.setFontSize(12);
-        doc.setFont('helvetica', 'bold');
-        doc.text(`Gate Entry Log Report — ${currentReportSubTab.toUpperCase()} (${dateLabel})`, 14, 36);
-
-        const data = getFilteredData(currentReportSubTab);
-        let head = [];
-        let body = [];
-
-        if (currentReportSubTab === 'vehicles') {
-          head = [['Date', 'Vehicle No.', 'Type', 'Dept', 'Transporter', 'Driver / Mobile', 'IN', 'OUT', 'Duration', 'Guard']];
-          body = data.map(v => [
-            v.date, v.vehicleNo, v.entryType, v.dept, v.transport,
-            `${v.driver} (${v.mobile})`, formatTime(v.inTime), formatTime(v.outTime),
-            calcDuration(v.inTime, v.outTime), v.guard
-          ]);
-        } else if (currentReportSubTab === 'visitors') {
-          head = [['Pass No.', 'Date', 'Visitor Name', 'Mobile', 'Company', 'Whom to Meet', 'Purpose', 'IN', 'OUT', 'Status']];
-          body = data.map(v => [
-            v.id, v.date, v.name, v.mobile, v.company, v.host, v.purpose,
-            formatTime(v.inTime), formatTime(v.outTime), v.status
-          ]);
+        localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+        localStorage.setItem(KEYS.VEHICLES, JSON.stringify(vehicles));
+        localStorage.setItem(KEYS.VISITORS, JSON.stringify(visitors));
+        localStorage.setItem(KEYS.MATERIALS, JSON.stringify(materials));
+        localStorage.setItem(KEYS.LABOUR, JSON.stringify(labourLogs));
+        localStorage.setItem(KEYS.GUARD_DUTY, JSON.stringify(guardDutyLogs));
+      } catch (e) {
+        if (e.name === 'QuotaExceededError' || e.code === 22) {
+          showToast('Storage full! Please download JSON Backup & clear old logs/photos.', true);
         } else {
-          head = [['Challan No.', 'Date', 'Direction', 'Type', 'Party', 'Description', 'Qty', 'Vehicle', 'Status']];
-          body = data.map(m => [
-            m.challan, m.date, m.direction, m.type, m.party, m.description, m.qty, m.vehicleNo, m.status
-          ]);
+          console.error('Storage error:', e);
+        }
+      }
+    }
+
+    // --------- LABOUR ENTRY & GUARD DUTY HANDLERS ---------
+    function handleDutyPhotoSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentDutyPhoto = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('dutyPhotoPreviewImg').src = currentDutyPhoto;
+          document.getElementById('dutyPhotoPreviewBox').classList.remove('hidden');
+          document.getElementById('dutyRemovePhotoBtn').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeDutyPhoto() {
+      currentDutyPhoto = null;
+      const inp = document.getElementById('dutyPhotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('dutyPhotoPreviewBox').classList.add('hidden');
+      document.getElementById('dutyRemovePhotoBtn').classList.add('hidden');
+    }
+
+    function viewDockPhoto(id) {
+      const item = guardDutyLogs.find(x => x.id === id);
+      if (!item || !item.photoData) return;
+      document.getElementById('prevModalVehNo').textContent = `${item.guardName} • ${item.vehicleNo || 'No Truck'}`;
+      document.getElementById('prevModalSub').textContent = `${item.dutyPost} • ${formatTime(item.time)}`;
+      document.getElementById('prevModalImg').src = item.photoData;
+      const dl = document.getElementById('prevModalDownload');
+      dl.href = item.photoData;
+      dl.download = `BIS_DockDuty_${item.guardName.replace(/\s+/g, '_')}.jpg`;
+      const m = document.getElementById('photoPreviewModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePhotoPreviewModal() {
+      const m = document.getElementById('photoPreviewModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('labourForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const entry = {
+        id: 'LAB-' + Date.now().toString().slice(-6),
+        date: todayISO(),
+        name: document.getElementById('labName').value.trim(),
+        contractor: document.getElementById('labContractor').value.trim(),
+        count: Number(document.getElementById('labCount').value) || 1,
+        workType: document.getElementById('labWorkType').value,
+        area: document.getElementById('labArea').value.trim(),
+        vehicleNo: document.getElementById('labVehicle').value.trim().toUpperCase() || '-',
+        inTime: new Date().toISOString(),
+        outTime: null,
+        status: 'IN',
+        guard: `${settings.guardName} (${settings.empId})`,
+        shift: getShift().split(' (')[0]
+      };
+      labourLogs.unshift(entry);
+      saveAll();
+      e.target.reset();
+      document.getElementById('labCount').value = 1;
+      renderDashboard();
+      renderReports();
+      showToast(`Labour entry saved (${entry.count} person)!`);
+    });
+
+    document.getElementById('guardDutyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const entry = {
+        id: 'GD-' + Date.now().toString().slice(-6),
+        date: todayISO(),
+        guardName: document.getElementById('dutyGuardName').value.trim(),
+        dutyPost: document.getElementById('dutyPost').value,
+        vehicleNo: document.getElementById('dutyVehicle').value.trim().toUpperCase() || '-',
+        remarks: document.getElementById('dutyRemarks').value.trim() || '-',
+        photoData: currentDutyPhoto,
+        time: new Date().toISOString(),
+        shift: getShift().split(' (')[0]
+      };
+      guardDutyLogs.unshift(entry);
+      saveAll();
+      e.target.reset();
+      removeDutyPhoto();
+      renderReports();
+      showToast(`Guard duty saved for ${entry.guardName}!`);
+    });
+
+    // --------- IMPORT REGISTER PDF (AUTO-ADD TO VEHICLES INSIDE) ---------
+    async function handleImportPDF(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = '';
+
+      if (!window.pdfjsLib) {
+        showToast('PDF reader library not loaded. Check internet connection.', true);
+        return;
+      }
+
+      showToast('Reading PDF register, please wait...');
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const lineMap = {};
+          content.items.forEach(item => {
+            const y = Math.round(item.transform[5] / 5) * 5;
+            if (!lineMap[y]) lineMap[y] = [];
+            lineMap[y].push(item.str);
+          });
+          const sortedY = Object.keys(lineMap).sort((a, b) => b - a);
+          sortedY.forEach(y => {
+            fullText += lineMap[y].join(' ') + '\n';
+          });
         }
 
-        doc.autoTable({
-          startY: 41,
-          head,
-          body: body.length ? body : [['No records found for selected filter']],
-          theme: 'grid',
-          headStyles: { fillColor: [0, 119, 200], textColor: 255, fontSize: 8 },
-          styles: { fontSize: 7.5, cellPadding: 2.5 },
-          alternateRowStyles: { fillColor: [241, 245, 249] }
+        const plateRegex = /\b([A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4})\b/g;
+        const foundPlates = new Set();
+        let addedCount = 0;
+
+        fullText.split('\n').forEach(line => {
+          const upperLine = line.toUpperCase();
+          const matches = upperLine.match(plateRegex);
+          if (!matches) return;
+
+          matches.forEach(plate => {
+            if (foundPlates.has(plate)) return;
+            foundPlates.add(plate);
+
+            // Avoid duplicating an already active IN vehicle
+            if (vehicles.some(v => v.vehicleNo === plate && v.status === 'IN')) return;
+
+            const entryType = upperLine.includes('OUTWARD') ? 'Outward' : upperLine.includes('EMPTY') ? 'Empty' : 'Inward';
+            const dept = upperLine.includes('RDC') ? 'RDC' : upperLine.includes('PRODUCTION') ? 'Production' : upperLine.includes('DISPATCH') ? 'Dispatch' : 'CFA';
+            const mobileMatch = line.match(/\b[6-9][0-9]{9}\b/);
+
+            const entry = {
+              id: 'PDF-' + Date.now().toString().slice(-5) + '-' + addedCount,
+              date: todayISO(),
+              vehicleNo: plate,
+              entryType,
+              transport: 'Imported from PDF',
+              dept,
+              driver: 'See PDF Register',
+              mobile: mobileMatch ? mobileMatch[0] : '0000000000',
+              seal: 'PDF Import',
+              photoData: null,
+              inTime: new Date().toISOString(),
+              outTime: null,
+              status: 'IN',
+              guard: `${settings.guardName} (${settings.empId})`,
+              shift: getShift().split(' (')[0]
+            };
+            vehicles.unshift(entry);
+            addedCount++;
+          });
         });
 
-        const fileName = `BIS_Pidilite_${currentReportSubTab}_${todayISO()}.pdf`;
-        doc.save(fileName);
-        showToast('PDF Report downloaded!');
+        if (addedCount > 0) {
+          saveAll();
+          renderDashboard();
+          renderReports();
+          showToast(`${addedCount} vehicle(s) imported & added to Vehicles Inside!`);
+          switchTab('dashboard');
+        } else {
+          showToast('No new vehicle numbers found in this PDF.', true);
+        }
       } catch (err) {
-        console.error(err);
-        showToast('Could not generate PDF. Check connection.', true);
+        console.error('PDF Import Error:', err);
+        showToast('Failed to read PDF file. Ensure it contains selectable text.', true);
       }
     }
 
@@ -1349,7 +1290,7 @@
 
     // --------- BACKUP JSON & CLEAR ---------
     function backupJSON() {
-      const payload = { settings, vehicles, visitors, materials, exportedAt: new Date().toISOString() };
+      const payload = { settings, vehicles, visitors, materials, labourLogs, guardDutyLogs, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1361,12 +1302,418 @@
     function confirmClearData() {
       const pwd = prompt('Type "CLEAR" to permanently delete all gate entry logs:');
       if (pwd === 'CLEAR') {
-        vehicles = []; visitors = []; materials = [];
+        vehicles = []; visitors = []; materials = []; labourLogs = []; guardDutyLogs = [];
         saveAll();
         renderDashboard();
         renderReports();
         showToast('All logs cleared.');
       }
+    }
+
+    // --------- UI HELPERS: CLOCK, SETTINGS, LANGUAGE, NAVIGATION ---------
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      const shortTime = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const shiftStr = getShift(now);
+      const shortShift = shiftStr.split(' (')[0];
+
+      const liveClock = document.getElementById('liveClock');
+      const liveShift = document.getElementById('liveShift');
+      const mobileClock = document.getElementById('mobileClock');
+      const mobileShift = document.getElementById('mobileShift');
+      const dashDateSub = document.getElementById('dashDateSub');
+
+      if (liveClock) liveClock.textContent = timeStr;
+      if (liveShift) liveShift.textContent = shortShift;
+      if (mobileClock) mobileClock.textContent = shortTime;
+      if (mobileShift) mobileShift.textContent = shortShift;
+      if (dashDateSub) {
+        dashDateSub.textContent = `${now.toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })} • ${shiftStr}`;
+      }
+    }
+
+    function applySettingsUI() {
+      const siteBadge = document.getElementById('headerSiteBadge');
+      const gateBadge = document.getElementById('headerGateBadge');
+      const guardName = document.getElementById('headerGuardName');
+      const mobileGuard = document.getElementById('mobileGuardInfo');
+
+      if (siteBadge) siteBadge.textContent = settings.siteName;
+      if (gateBadge) gateBadge.textContent = settings.gateNo;
+      if (guardName) guardName.textContent = settings.guardName;
+      if (mobileGuard) mobileGuard.textContent = `${settings.guardName} (${settings.empId})`;
+    }
+
+    function openSettingsModal() {
+      const nameEl = document.getElementById('setGuardName');
+      const empEl = document.getElementById('setEmpId');
+      const siteEl = document.getElementById('setSiteName');
+      const gateEl = document.getElementById('setGateNo');
+      const dsEl = document.getElementById('setDayStart');
+      const deEl = document.getElementById('setDayEnd');
+      const nsEl = document.getElementById('setNightStart');
+      const neEl = document.getElementById('setNightEnd');
+      if (nameEl) nameEl.value = settings.guardName || '';
+      if (empEl) empEl.value = settings.empId || '';
+      if (siteEl) siteEl.value = settings.siteName || '';
+      if (gateEl) gateEl.value = settings.gateNo || '';
+      if (dsEl) dsEl.value = settings.dayStart ?? 9;
+      if (deEl) deEl.value = settings.dayEnd ?? 20;
+      if (nsEl) nsEl.value = settings.nightStart ?? 21;
+      if (neEl) neEl.value = settings.nightEnd ?? 9;
+
+      const m = document.getElementById('settingsModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      settings.guardName = document.getElementById('setGuardName').value.trim();
+      settings.empId = document.getElementById('setEmpId').value.trim().toUpperCase();
+      settings.siteName = document.getElementById('setSiteName').value.trim();
+      settings.gateNo = document.getElementById('setGateNo').value.trim();
+      settings.dayStart = Number(document.getElementById('setDayStart').value) || 0;
+      settings.dayEnd = Number(document.getElementById('setDayEnd').value) || 0;
+      settings.nightStart = Number(document.getElementById('setNightStart').value) || 0;
+      settings.nightEnd = Number(document.getElementById('setNightEnd').value) || 0;
+      saveAll();
+      applySettingsUI();
+      updateClock();
+      closeSettingsModal();
+      showToast('Profile & Shift timings updated!');
+    });
+
+    function openEditModal(type, id) {
+      const list = type === 'vehicles' ? vehicles : type === 'visitors' ? visitors : materials;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+
+      if (type === 'vehicles') {
+        item.vehicleNo = document.getElementById('edVehNo').value.trim().toUpperCase();
+        item.entryType = document.getElementById('edVehType').value;
+        item.transport = document.getElementById('edVehTransport').value.trim();
+        item.dept = document.getElementById('edVehDept').value;
+        item.driver = document.getElementById('edVehDriver').value.trim();
+        item.mobile = document.getElementById('edVehMobile').value.trim();
+        item.seal = document.getElementById('edVehSeal').value.trim() || '-';
+      } else if (type === 'visitors') {
+        item.name = document.getElementById('edVisName').value.trim();
+        item.mobile = document.getElementById('edVisMobile').value.trim();
+        item.company = document.getElementById('edVisCompany').value.trim();
+        item.host = document.getElementById('edVisHost').value.trim();
+        item.purpose = document.getElementById('edVisPurpose').value.trim();
+        item.idNo = document.getElementById('edVisIdNo').value.trim().toUpperCase();
+      } else {
+        item.direction = document.getElementById('edMatDir').value;
+        item.type = document.getElementById('edMatType').value;
+        item.challan = document.getElementById('edMatChallan').value.trim().toUpperCase();
+        item.party = document.getElementById('edMatParty').value.trim();
+        item.description = document.getElementById('edMatDesc').value.trim();
+        item.qty = document.getElementById('edMatQty').value.trim();
+        item.vehicleNo = document.getElementById('edMatVeh').value.trim().toUpperCase() || '-';
+      }
+
+      saveAll();
+      closeEditModal();
+      renderDashboard();
+      renderReports();
+      showToast('Entry updated successfully!');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function applyLanguage() {
+      const dict = I18N[currentLang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const langLabel = document.getElementById('langLabel');
+      if (langLabel) langLabel.textContent = currentLang === 'en' ? 'हिं' : 'EN';
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      localStorage.setItem(KEYS.LANG, currentLang);
+      applyLanguage();
+      showToast(currentLang === 'hi' ? 'भाषा हिंदी में बदली गई' : 'Language switched to English');
+    }
+
+    function switchTab(tab, subTab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`view-${tab}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      // Highlight desktop nav
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
+        btn.className = `desktop-nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition ${
+          isActive ? 'border-safetyAmber text-safetyAmber' : 'border-transparent text-slate-300 hover:text-white'
+        }`;
+      });
+
+      // Highlight mobile nav
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
+        btn.className = `mobile-nav-btn flex flex-col items-center justify-center py-2.5 text-[10px] font-bold transition ${
+          isActive ? 'text-pidiliteBlue' : 'text-slate-400 hover:text-slate-600'
+        }`;
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'reports') {
+        if (subTab) setReportSubTab(subTab);
+        else renderReports();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setReportSubTab(subTab) {
+      currentReportSubTab = subTab;
+      document.querySelectorAll('.report-subtab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-subtab') === subTab;
+        btn.className = `report-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+          isActive ? 'bg-bisNavy text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+      });
+      renderReports();
+    }
+
+    // --------- DASHBOARD & REPORTS RENDERING ---------
+    function getFilteredData(subTab) {
+      const q = (document.getElementById('reportSearch')?.value || '').trim().toLowerCase();
+      const dateVal = document.getElementById('reportDateFilter')?.value || '';
+      const source =
+        subTab === 'vehicles' ? vehicles :
+        subTab === 'visitors' ? visitors :
+        subTab === 'materials' ? materials :
+        subTab === 'labour' ? labourLogs :
+        guardDutyLogs;
+      return source.filter(item => {
+        if (dateVal && item.date !== dateVal) return false;
+        if (!q) return true;
+        return Object.values(item).some(v => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function clearFilters() {
+      const s = document.getElementById('reportSearch');
+      const d = document.getElementById('reportDateFilter');
+      if (s) s.value = '';
+      if (d) d.value = '';
+      renderReports();
+    }
+
+    function markOut(type, id) {
+      const list = type === 'vehicles' ? vehicles : type === 'labour' ? labourLogs : visitors;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.status = 'OUT';
+      item.outTime = new Date().toISOString();
+      saveAll();
+      renderDashboard();
+      renderReports();
+      showToast(`${type === 'vehicles' ? item.vehicleNo : item.name} marked OUT!`);
+    }
+
+    function renderDashboard() {
+      const today = todayISO();
+      const vehIn = vehicles.filter(v => v.status === 'IN');
+      const visIn = visitors.filter(v => v.status === 'IN');
+      const matToday = materials.filter(m => m.date === today);
+      const totalToday =
+        vehicles.filter(v => v.date === today).length +
+        visitors.filter(v => v.date === today).length +
+        matToday.length;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('kpiVehiclesInside', vehIn.length);
+      setTxt('kpiVisitorsInside', visIn.length);
+      setTxt('kpiMaterialToday', matToday.length);
+      setTxt('kpiTotalToday', totalToday);
+
+      // Active Vehicles list
+      const vehBox = document.getElementById('dashActiveVehicles');
+      if (vehBox) {
+        if (!vehIn.length) {
+          vehBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No vehicles currently inside.</div>`;
+        } else {
+          vehBox.innerHTML = vehIn.map(v => `
+            <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-bisNavy font-mono">${v.vehicleNo} <span class="font-sans text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-pidiliteBlue ml-1">${v.entryType}</span></p>
+                <p class="text-[11px] text-slate-500 truncate">${v.transport} • ${v.dept} • IN: ${formatTime(v.inTime)}</p>
+              </div>
+              <button onclick="markOut('vehicles', '${v.id}')" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Mark OUT</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Active Visitors list
+      const visBox = document.getElementById('dashActiveVisitors');
+      if (visBox) {
+        if (!visIn.length) {
+          visBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No visitors currently inside.</div>`;
+        } else {
+          visBox.innerHTML = visIn.map(v => `
+            <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-bisNavy">${v.name} <span class="text-[10px] font-semibold text-slate-500">(${v.company})</span></p>
+                <p class="text-[11px] text-slate-500 truncate">Meet: ${v.host} • IN: ${formatTime(v.inTime)}</p>
+              </div>
+              <button onclick="markOut('visitors', '${v.id}')" class="flex-shrink-0 bg-amber-500 hover:bg-amber-600 text-bisNavyDark text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Mark OUT</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderReports() {
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('countVehicles', vehicles.length);
+      setTxt('countVisitors', visitors.length);
+      setTxt('countMaterials', materials.length);
+      setTxt('countLabour', labourLogs.length);
+      setTxt('countGuardDuty', guardDutyLogs.length);
+
+      const data = getFilteredData(currentReportSubTab);
+      const thead = document.getElementById('reportTableHead');
+      const tbody = document.getElementById('reportTableBody');
+      const empty = document.getElementById('reportEmptyState');
+      if (!thead || !tbody || !empty) return;
+
+      if (currentReportSubTab === 'vehicles') {
+        thead.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Vehicle No.</th>
+          <th class="px-3 py-2.5">Type / Dept</th>
+          <th class="px-3 py-2.5">Transporter / Driver</th>
+          <th class="px-3 py-2.5">IN / OUT</th>
+          <th class="px-3 py-2.5">Status</th>
+          <th class="px-3 py-2.5 text-right">Actions</th>
+        </tr>`;
+      } else if (currentReportSubTab === 'visitors') {
+        thead.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Visitor</th>
+          <th class="px-3 py-2.5">Company / Host</th>
+          <th class="px-3 py-2.5">Purpose / ID</th>
+          <th class="px-3 py-2.5">IN / OUT</th>
+          <th class="px-3 py-2.5">Status</th>
+          <th class="px-3 py-2.5 text-right">Actions</th>
+        </tr>`;
+      } else if (currentReportSubTab === 'materials') {
+        thead.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Challan / Type</th>
+          <th class="px-3 py-2.5">Party</th>
+          <th class="px-3 py-2.5">Material & Qty</th>
+          <th class="px-3 py-2.5">Vehicle</th>
+          <th class="px-3 py-2.5">Date / Shift</th>
+          <th class="px-3 py-2.5 text-right">Actions</th>
+        </tr>`;
+      } else if (currentReportSubTab === 'labour') {
+        thead.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Labour / Contractor</th>
+          <th class="px-3 py-2.5">Count / Work</th>
+          <th class="px-3 py-2.5">Area / Vehicle</th>
+          <th class="px-3 py-2.5">IN / OUT</th>
+          <th class="px-3 py-2.5">Status</th>
+          <th class="px-3 py-2.5 text-right">Actions</th>
+        </tr>`;
+      } else {
+        thead.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Guard Name</th>
+          <th class="px-3 py-2.5">Duty Post</th>
+          <th class="px-3 py-2.5">Truck / Vehicle</th>
+          <th class="px-3 py-2.5">Remarks</th>
+          <th class="px-3 py-2.5">Photo</th>
+          <th class="px-3 py-2.5">Date / Time</th>
+        </tr>`;
+      }
+
+      if (!data.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = data.map(item => {
+        if (currentReportSubTab === 'vehicles') {
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono font-bold text-bisNavy">${item.vehicleNo}<div class="font-sans text-[10px] font-normal text-slate-400">${item.date}</div></td>
+            <td class="px-3 py-2.5"><span class="font-semibold">${item.entryType}</span><div class="text-[10px] text-slate-500">${item.dept}</div></td>
+            <td class="px-3 py-2.5">${item.transport}<div class="text-[10px] text-slate-500">${item.driver} • ${item.mobile}</div></td>
+            <td class="px-3 py-2.5 whitespace-nowrap">IN: ${formatTime(item.inTime)}<div class="text-[10px] text-slate-500">OUT: ${item.outTime ? formatTime(item.outTime) : '--'}</div></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${item.status}</span></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              ${item.status === 'IN' ? `<button onclick="markOut('vehicles','${item.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">OUT</button>` : ''}
+              <button onclick="openEditModal('vehicles','${item.id}')" class="px-2 py-1 rounded bg-blue-50 text-pidiliteBlue hover:bg-blue-100" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+            </td>
+          </tr>`;
+        } else if (currentReportSubTab === 'visitors') {
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold text-bisNavy">${item.name}<div class="text-[10px] font-normal text-slate-500">${item.mobile}</div></td>
+            <td class="px-3 py-2.5">${item.company}<div class="text-[10px] text-slate-500">Meet: ${item.host}</div></td>
+            <td class="px-3 py-2.5">${item.purpose}<div class="text-[10px] text-slate-500">${item.idNo}</div></td>
+            <td class="px-3 py-2.5 whitespace-nowrap">IN: ${formatTime(item.inTime)}<div class="text-[10px] text-slate-500">OUT: ${item.outTime ? formatTime(item.outTime) : '--'}</div></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'IN' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}">${item.status}</span></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              ${item.status === 'IN' ? `<button onclick="markOut('visitors','${item.id}')" class="px-2 py-1 rounded bg-amber-500 text-bisNavyDark text-[10px] font-bold">OUT</button>` : ''}
+              <button onclick="openEditModal('visitors','${item.id}')" class="px-2 py-1 rounded bg-blue-50 text-pidiliteBlue hover:bg-blue-100" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+            </td>
+          </tr>`;
+        } else if (currentReportSubTab === 'materials') {
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold text-bisNavy">${item.challan}<div class="text-[10px] font-normal text-slate-500">${item.direction} • ${item.type}</div></td>
+            <td class="px-3 py-2.5">${item.party}</td>
+            <td class="px-3 py-2.5">${item.description}<div class="text-[10px] text-slate-500">${item.qty}</div></td>
+            <td class="px-3 py-2.5 font-mono">${item.vehicleNo || '-'}</td>
+            <td class="px-3 py-2.5">${item.date}<div class="text-[10px] text-slate-500">${item.shift || ''}</div></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button onclick="openEditModal('materials','${item.id}')" class="px-2 py-1 rounded bg-blue-50 text-pidiliteBlue hover:bg-blue-100" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+            </td>
+          </tr>`;
+        } else if (currentReportSubTab === 'labour') {
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold text-bisNavy">${item.name}<div class="text-[10px] font-normal text-slate-500">${item.contractor}</div></td>
+            <td class="px-3 py-2.5"><span class="font-bold text-emerald-700">${item.count} Labour</span><div class="text-[10px] text-slate-500">${item.workType}</div></td>
+            <td class="px-3 py-2.5">${item.area}<div class="text-[10px] font-mono text-slate-500">${item.vehicleNo}</div></td>
+            <td class="px-3 py-2.5 whitespace-nowrap">IN: ${formatTime(item.inTime)}<div class="text-[10px] text-slate-500">OUT: ${item.outTime ? formatTime(item.outTime) : '--'}</div></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${item.status}</span></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              ${item.status === 'IN' ? `<button onclick="markOut('labour','${item.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">OUT</button>` : ''}
+            </td>
+          </tr>`;
+        } else {
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold text-bisNavy">${item.guardName}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-pidiliteBlue text-[10px] font-bold">${item.dutyPost}</span></td>
+            <td class="px-3 py-2.5 font-mono">${item.vehicleNo}</td>
+            <td class="px-3 py-2.5 text-slate-600">${item.remarks}</td>
+            <td class="px-3 py-2.5">
+              ${item.photoData ? `<img src="${item.photoData}" onclick="viewDockPhoto('${item.id}')" class="w-12 h-9 object-cover rounded border border-slate-300 cursor-pointer" title="Click to view" />` : `<span class="text-slate-400 text-[10px]">No Photo</span>`}
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${item.date}<div class="text-[10px] text-slate-500">${formatTime(item.time)}</div></td>
+          </tr>`;
+        }
+      }).join('');
     }
 
     // --------- INITIALIZATION ---------
